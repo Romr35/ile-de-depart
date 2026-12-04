@@ -11,6 +11,7 @@ const HARVEST_TEXT = {
   ruins: ['Abattre', 'mur en ruine', 'murs en ruine'],
   zombies: ['Éliminer', 'zombie', 'zombies'],
   rocks: ['Casser', 'rocher', 'rochers'],
+  copperVeins: ['Exploiter', 'filon de cuivre', 'filons de cuivre'],
   ironVeins: ['Exploiter', 'filon de fer', 'filons de fer'],
   silverVeins: ['Exploiter', 'filon d’argent', 'filons d’argent'],
   goldVeins: ['Exploiter', 'filon d’or', 'filons d’or'],

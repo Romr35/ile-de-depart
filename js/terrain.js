@@ -92,6 +92,7 @@ const OBJECT_MODELS = {
 
   // Filons : une roche sombre avec des éclats de minerai
   ...Object.fromEntries([
+    [OBJ.COPPER, '#e8823c', { emissive: '#4a1c04' }],
     [OBJ.IRON, '#c0652a', { emissive: '#2a1004' }],
     [OBJ.SILVER, '#eef3f8', { emissive: '#3a4652' }],
     [OBJ.GOLD, '#ffd23a', { emissive: '#8a6400' }],

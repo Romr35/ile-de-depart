@@ -33,7 +33,7 @@ const JOBS = {
 
 // XP gagnée par action
 const JOB_XP = {
-  rocks: ['miner', 6], boulders: ['miner', 10], ironVeins: ['miner', 12], silverVeins: ['miner', 18], goldVeins: ['miner', 26],
+  rocks: ['miner', 6], boulders: ['miner', 10], copperVeins: ['miner', 9], ironVeins: ['miner', 12], silverVeins: ['miner', 18], goldVeins: ['miner', 26],
   zombies: ['slayer', 10],
   rabbit: ['hunter', 8], deer: ['hunter', 16], boar: ['hunter', 22],
   fish: ['fisher', 12],

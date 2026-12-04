@@ -126,7 +126,12 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
     barricades) à la **hache** (ou tronçonneuse), les **minéraux** (rochers, gros rochers,
     filons) à la **pioche** (ou foreuse), la **ferraille** (voitures, épaves, débris, ruines,
     bennes, coffres-forts) au **pied-de-biche** (ou masse). Buissons et roseaux se récoltent
-    avec n'importe quoi. On commence avec une hache et un pied-de-biche rouillés. Les outils ne donnent leur bonus que tenus en main, l'arme
+    avec n'importe quoi. On commence avec une hache et un pied-de-biche rouillés.
+  - **Paliers d'outils** (`tier` dans `GEAR`, `HARVEST_TIER` dans `js/gear.js`) : chaque outil
+    a un palier, et les ressources rares demandent un palier plus haut. Pioche : bois (pierre)
+    → pierre (**cuivre**) → cuivre (fer) → fer (argent) → argent (or) → foreuse. Hache : sapins et
+    troncs au palier 2. Pied-de-biche : bennes au palier 2, coffres-forts à la masse (palier 3).
+    Canne en cuivre / en argent : caisses et trésors repêchés. Le palier s'affiche à l'atelier. Les outils ne donnent leur bonus que tenus en main, l'arme
     de corps à corps aussi. L'arme à feu (F) prend celle en main, sinon la première de la barre.
   - **3 cases de tenue** (gants, bottes, sac), toujours actives.
   - Souris : clic = prendre / poser / échanger, clic droit = la moitié / un seul,

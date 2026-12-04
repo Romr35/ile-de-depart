@@ -417,9 +417,11 @@ class Game {
   missingTool(target) {
     const stat = target && OBJ_INFO[target.type].stat;
     if (!stat || this.gear.canHarvest(stat)) return '';
-    const kind = Gear.toolFor(stat), k = TOOL_KINDS[kind], slot = this.gear.toolSlot(kind);
-    return slot >= 0 ? `${k.icon} Il faut ${k.name} : touche ${slot + 1}`
-      : `${k.icon} Il faut ${k.name} (à fabriquer à l’atelier : I)`;
+    const kind = Gear.toolFor(stat), k = TOOL_KINDS[kind], need = Gear.tierFor(stat), slot = this.gear.toolSlot(kind, need);
+    if (slot >= 0) return `${k.icon} Il faut ${k.name}${need > 1 ? ` de palier ${need}` : ''} : touche ${slot + 1}`;
+    if (need <= 1) return `${k.icon} Il faut ${k.name} (à fabriquer à l’atelier : I)`;
+    const t = Gear.toolOfTier(kind, need);
+    return `${k.icon} ${OBJ_INFO[target.type].name} : il faut ${k.name} de palier ${need}${t ? ` (${GEAR[t].name})` : ''}, à fabriquer à l’atelier (I)`;
   }
 
   // En solo, on ne récolte pas si le butin ne rentre plus dans le sac

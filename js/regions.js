@@ -207,8 +207,9 @@ function genQuarry(w) {
       if (t === TILE.ROCKY) {
         const cliff = nearTile(w, x, y, TILE.MOUNTAIN);
         if (cliff && r < 0.07) o = OBJ.GOLD;
-        else if (r < 0.1) o = OBJ.ROCK;
-        else if (r < 0.2) o = OBJ.IRON;
+        else if (r < 0.09) o = OBJ.ROCK;
+        else if (r < 0.15) o = OBJ.COPPER;
+        else if (r < 0.21) o = OBJ.IRON;
         else if (r < 0.26) o = OBJ.SILVER;
         else if (r < 0.31) o = OBJ.BOULDER;
         else if (r < 0.34) o = OBJ.DEBRIS;
@@ -241,7 +242,7 @@ function genQuarry(w) {
     // Chariot + tas de filons devant l'entrée
     w.props.push({ model: 'minecart', x: x + 1, z: y + 1.6, rot: Math.PI / 2 });
     w.colliders.push({ x: (x + 0.75) * CONFIG.TILE, y: (y + 1.2) * CONFIG.TILE, w: 0.5 * CONFIG.TILE, h: 0.8 * CONFIG.TILE });
-    for (const [dx, dy, o] of [[-1, 1, OBJ.IRON], [2, 1, OBJ.SILVER], [-1, 2, OBJ.ROCK], [2, 2, OBJ.GOLD]]) {
+    for (const [dx, dy, o] of [[-1, 1, OBJ.IRON], [2, 1, OBJ.SILVER], [-1, 2, OBJ.COPPER], [2, 2, OBJ.GOLD]]) {
       if (w.getTile(x + dx, y + dy) === TILE.ROCKY && !w.getObject(x + dx, y + dy)) { w.setObject(x + dx, y + dy, o); if (o === OBJ.GOLD) gold++; }
     }
     mines++;

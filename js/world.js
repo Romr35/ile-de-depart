@@ -44,6 +44,7 @@ const OBJ = {
   ROCK: 5, IRON: 6, SILVER: 7, GOLD: 8, BUSH: 9, SAFE: 10,
   // Autres régions (voir regions.js)
   PINE: 11, CAR: 12, BARRICADE: 13, DUMPSTER: 14, BOULDER: 15, REEDS: 16, LOG: 17,
+  COPPER: 18,   // filon de cuivre (paliers d'outils, voir HARVEST_TIER dans gear.js)
 };
 
 // hitbox = zone solide, relative au coin haut-gauche de la case (en pixels).
@@ -67,6 +68,9 @@ const OBJ_INFO = {
   [OBJ.ROCK]:   { name: 'Rocher',           hp: 4, drop: 'stone', min: 2, max: 4,
                   hitbox: { x: 5, y: 6, w: 22, h: 20 }, minimap: [112, 110, 106],
                   particle: '#8d8880', sound: 'rock', stat: 'rocks' },
+  [OBJ.COPPER]: { name: 'Filon de cuivre',  hp: 5, drop: 'copper', min: 2, max: 4,
+                  hitbox: { x: 4, y: 5, w: 24, h: 22 }, minimap: [214, 120, 72],
+                  particle: '#d9773e', sound: 'ore', stat: 'copperVeins' },
   [OBJ.IRON]:   { name: 'Filon de fer',     hp: 6, drop: 'metal', min: 2, max: 3,
                   hitbox: { x: 4, y: 5, w: 24, h: 22 }, minimap: [150, 92, 60],
                   particle: '#9c5a36', sound: 'ore', stat: 'ironVeins' },
@@ -118,6 +122,7 @@ const RESOURCES = {
   wood:   { name: 'Bois',      icon: '🪵', color: '#c49a6c' },
   scrap:  { name: 'Ferraille', icon: '🔩', color: '#d0a47a' },
   stone:  { name: 'Pierre',    icon: '🪨', color: '#c4beb4' },
+  copper: { name: 'Cuivre',    icon: '🟠', color: '#e0874a' },
   metal:  { name: 'Métal',     icon: '⛓️', color: '#a9bdd2' },
   leaves: { name: 'Feuilles',  icon: '🍃', color: '#8fd16a' },
   silver: { name: 'Argent',    icon: '🥈', color: '#e4ebf2' },
@@ -255,8 +260,9 @@ class World {
         if (t === TILE.ROCKY) {
           const mountain = near(x, y, 1, tileIs(TILE.MOUNTAIN));
           if (mountain && r < 0.06) o = OBJ.GOLD;
-          else if (r < 0.1) o = OBJ.ROCK;
-          else if (r < 0.18) o = OBJ.IRON;
+          else if (r < 0.09) o = OBJ.ROCK;
+          else if (r < 0.14) o = OBJ.COPPER;
+          else if (r < 0.19) o = OBJ.IRON;
           else if (r < 0.215) o = OBJ.SILVER;
         } else if (t === TILE.GRASS) {
           if (r < 0.01) o = OBJ.ROCK;

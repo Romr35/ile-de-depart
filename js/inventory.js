@@ -276,7 +276,7 @@ class InventoryScreen {
         if (st) {
           const it = ITEMS[st.id], g = GEAR[st.id];
           const use = this.gear.useLabel(st.id);
-          tip = `<b>${it.icon} ${it.name}${st.n > 1 ? ` ×${st.n}` : ''}</b><span>${it.desc || ''}</span>`
+          tip = `<b>${it.icon} ${it.name}${st.n > 1 ? ` ×${st.n}` : ''}</b><span>${it.desc || ''}${tierNote(st.id)}</span>`
             + (g && g.slot ? `<em>${GEAR_SLOTS[g.slot].name}</em>` : '')
             + (use ? `<em>En main : [R] ${use}</em>` : '');
         } else if (h.box === 'armor') {
@@ -359,7 +359,7 @@ class InventoryScreen {
           const it = GEAR[id], block = gear.craftBlock(id, g);
           const soft = block === 'Pas assez de ressources' || block === 'Inventaire plein';
           return `<div class="recipe${block ? ' locked' : ''}"><div class="card-icon">${it.icon}</div>
-            <div class="recipe-text"><b>${it.name}</b><span>${it.desc}</span>
+            <div class="recipe-text"><b>${it.name}</b><span>${it.desc}${tierNote(id)}</span>
             <span>${cost(it.cost)}${it.base ? ` · base niv. ${it.base}` : ''}</span></div>
             <button class="small" data-craft="${id}" ${block ? `disabled title="${block}"` : ''}>${block && !soft ? '🔒' : 'Fabriquer'}</button></div>`;
         }).join(''));
