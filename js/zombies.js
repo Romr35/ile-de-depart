@@ -48,7 +48,7 @@ const ZOMBIE = {
 };
 
 // Variantes : le type dépend du numéro du zombie (le même chez l'hôte et les invités).
-//  hp / chase = multiplicateurs ; tint = teinte de la peau (émissive) ; sx/sy = silhouette
+//  hp / chase = multiplicateurs ; tint = teinte de la peau (émissive, anciens modèles en blocs seulement) ; sx/sy = silhouette
 const ZOMBIE_TYPES = {
   walker:   { name: 'Rôdeur',   hp: 1,   chase: 1,    nightChase: 1,   sx: 1,    sy: 1,    tint: null },
   runner:   { name: 'Coureur',  hp: 0.7, chase: 1.25, nightChase: 1.6, sx: 0.85, sy: 1.02, tint: '#5a1010' },
@@ -261,11 +261,11 @@ class Zombie {
     if (this.kind.tint) {
       this.model.traverse((o) => {
         if (!o.isMesh || !o.material || !o.material.emissive) return;
-        const real = (o.material.name || '').startsWith('zr_');   // zombie réaliste : légère teinte
-        if (o.material.name === 'zr_eye') return;
+        // Zombies réalistes : pas de teinte, chaque type a son propre modèle (maigre, gros, casque…)
+        if ((o.material.name || '').startsWith('zr_')) return;
         o.material = o.material.clone();
         o.material.emissive.set(this.kind.tint);
-        o.material.emissiveIntensity = real ? 0.12 : 0.6;
+        o.material.emissiveIntensity = 0.6;
       });
     }
     this.model.visible = false;

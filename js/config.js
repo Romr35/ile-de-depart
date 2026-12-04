@@ -2,7 +2,7 @@
 //  Réglages globaux du jeu — modifie ces valeurs librement.
 // ============================================================
 const CONFIG = {
-  VERSION: '0.32.0',    // à augmenter à chaque mise à jour publiée
+  VERSION: '0.32.1',    // à augmenter à chaque mise à jour publiée
 
   TILE: 32,              // taille d'une case en pixels
   MAP_W: 160,            // largeur de la map (en cases)
