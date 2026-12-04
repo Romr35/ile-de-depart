@@ -150,6 +150,10 @@ class QuestDialog {
     this.mainBtn.addEventListener('click', (e) => { e.currentTarget.blur(); this.primary(false); });
     this.healBtn = this.el.querySelector('[data-dlg="heal"]');
     this.healBtn.addEventListener('click', (e) => { e.currentTarget.blur(); this.game.healPlayer(); });
+    this.box.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-buy]');
+      if (b) { b.blur(); this.game.buyLoot(b.dataset.buy); }
+    });
     this.lastHtml = '';
   }
 
@@ -209,6 +213,15 @@ class QuestDialog {
         say = 'Alors, ça avance ? Reviens me voir quand c’est fait.';
         btn = 'Pas encore terminé';
       }
+    }
+
+    // Victor : boutique des butins rares (très cher : le farm reste plus rentable)
+    if (id === 'victor') {
+      const ok = Choice.has(g, LOOT.price);
+      quest += `<div class="q-title" style="margin-top:8px">🛒 Butins rares · ${Choice.costText(LOOT.price)} pièce</div><div class="shop">`
+        + Object.keys(RESOURCES).filter((k) => RESOURCES[k].loot).map((k) =>
+          `<button class="small${ok ? '' : ' disabled'}" data-buy="${k}" title="${RESOURCES[k].name}">${RESOURCES[k].icon} ${RESOURCES[k].name} (${g.player.inventory[k] || 0})</button>`).join(' ')
+        + '</div>';
     }
 
     // Henri : soin gratuit si on est blessé ou infecté

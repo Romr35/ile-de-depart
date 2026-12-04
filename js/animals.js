@@ -249,6 +249,10 @@ class Herd {
     } else {
       g.giveRes('meat', Math.max(1, Math.round(a.info.meat * y)), a.x, a.y);
       setTimeout(() => g.giveRes('leather', leather, a.x, a.y - CONFIG.TILE * 0.6), 250);
+      if (Math.random() < LOOT.animal) setTimeout(() => {
+        g.giveRes('grease', 1, a.x, a.y - CONFIG.TILE * 1.2);
+        g.ui.toast(`✨ Butin rare : ${RESOURCES.grease.icon} Graisse !`, RESOURCES.grease.color);
+      }, 500);
     }
     g.stats.animals = (g.stats.animals || 0) + 1;
     g.jobXp(a.kind, a.x, a.y);

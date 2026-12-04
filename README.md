@@ -131,7 +131,12 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
     a un palier, et les ressources rares demandent un palier plus haut. Pioche : bois (pierre)
     → pierre (**cuivre**) → cuivre (fer) → fer (argent) → argent (or) → foreuse. Hache : sapins et
     troncs au palier 2. Pied-de-biche : bennes au palier 2, coffres-forts à la masse (palier 3).
-    Canne en cuivre / en argent : caisses et trésors repêchés. Le palier s'affiche à l'atelier. Les outils ne donnent leur bonus que tenus en main, l'arme
+    Canne en cuivre / en argent : caisses et trésors repêchés. Le palier s'affiche à l'atelier.
+  - **Butins rares** (`LOOT` dans `js/gear.js`) : un par métier, demandés (avec les ressources)
+    par les outils et l'équipement à partir du palier 2 : **sève** 🍯 (arbres), **pierre à
+    aiguiser** 🔷 (rochers, filons), **graisse** 🧈 (animaux), **dents** 🦷 (zombies), **plaques
+    renforcées** 🔰 (épaves, voitures, bennes, coffres-forts). Zombies et animaux en donnent plus
+    souvent. Victor le marchand les vend, très cher (40 ferraille + 8 métal pièce). Les outils ne donnent leur bonus que tenus en main, l'arme
     de corps à corps aussi. L'arme à feu (F) prend celle en main, sinon la première de la barre.
   - **3 cases de tenue** (gants, bottes, sac), toujours actives.
   - Souris : clic = prendre / poser / échanger, clic droit = la moitié / un seul,

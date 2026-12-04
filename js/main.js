@@ -856,6 +856,9 @@ class Game {
         msg.ex = randInt(ex.min, ex.max);
         player.inventory[ex.res] = (player.inventory[ex.res] || 0) + msg.ex;
       }
+      // Butin rare du métier (sève, pierre à aiguiser, plaques renforcées)
+      const lt = LOOT.from[info.stat];
+      if (lt && Math.random() < lt[1]) { msg.lt = lt[0]; player.inventory[lt[0]] = (player.inventory[lt[0]] || 0) + 1; }
     }
     this.applyHitResult(msg);
     if (this.coop) this.coop.broadcastResult(msg);
@@ -924,6 +927,19 @@ class Game {
   }
 
   // Hôte ou solo : ajoute à l'inventaire d'équipe (et prévient les invités)
+  // Victor le marchand vend les butins rares, très cher (voir LOOT.price)
+  buyLoot(k, peer = null) {
+    const R = RESOURCES[k], price = LOOT.price;
+    if (!R || !R.loot) return;
+    if (this.isClient) { Net.api.send('host', { t: 'buy', k }); return; }
+    if (peer) { if (!Shared.payFor(this, peer, price)) return; }
+    else if (!Choice.has(this, price)) { Sound.play('deny'); this.ui.toast(`Victor secoue la tête : il veut ${Choice.costText(price)}.`, '#ff9c9c'); return; }
+    else Choice.pay(this, price);
+    this.addTeamRes(k, 1);
+    Sound.play('collect');
+    this.teamToast(`🛒 Victor vend 1 ${R.icon} ${R.name} pour ${Choice.costText(price)}. Cher payé !`, '#ffd34d');
+  }
+
   addTeamRes(res, n) {
     this.player.inventory[res] = (this.player.inventory[res] || 0) + n;
     if (this.coop) Net.api.broadcast({ t: 'inv', inv: { ...this.player.inventory } });
@@ -988,6 +1004,11 @@ class Game {
       effects.burst(this.to3D(x, y, 0.6), res.color, 14);
       effects.text(this.to3D(x, y, 1.8), `+${msg.amount} ${res.icon}`, res.color);
       if (ex) effects.text(this.to3D(x, y, 2.4), `+${msg.ex} ${ex.icon}`, ex.color);
+    }
+    if (msg.lt && RESOURCES[msg.lt]) {
+      const L = RESOURCES[msg.lt];
+      if (mine || near) effects.text(this.to3D(x, y, 3), `+1 ${L.icon}`, L.color);
+      if (mine) { this.stats[msg.lt] = (this.stats[msg.lt] || 0) + 1; this.ui.toast(`✨ Butin rare : ${L.icon} ${L.name} !`, L.color); }
     }
     if (mine) Achievements.check(this);
   }
@@ -1127,6 +1148,7 @@ class Game {
         for (const [iid, chance, a, b] of life.items || []) if (Math.random() < chance) loot.items.push([iid, randInt(a, b)]);
         if (life.ammo) loot.ammo = randInt(life.ammo[0], life.ammo[1]);
       }
+      if (Math.random() < LOOT.zombie) { loot.res.teeth = (loot.res.teeth || 0) + 1; this.player.inventory.teeth = (this.player.inventory.teeth || 0) + 1; }
       if (z.life === 'oldself') {   // ton ancien perso : il rend ce qu'il portait (voir heritage.js)
         for (const [k, n] of Object.entries(this.heritage.loot())) { loot.res[k] = n; this.player.inventory[k] = (this.player.inventory[k] || 0) + n; }
       }

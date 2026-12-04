@@ -68,6 +68,19 @@ const HARVEST_TIER = {
   pines: 2, logs: 2,                                             // hache
   dumpsters: 2, safes: 3,                                        // pied-de-biche / masse
 };
+// Butins rares : un matériau par métier, indispensable pour les outils et l'équipement
+// à partir du palier 2. Zombies et animaux en donnent plus souvent que la récolte.
+const LOOT = {
+  from: {   // stat de OBJ_INFO -> [butin, chance]
+    trees: ['sap', 0.06], pines: ['sap', 0.08], logs: ['sap', 0.08],
+    rocks: ['whetstone', 0.05], boulders: ['whetstone', 0.06], copperVeins: ['whetstone', 0.08],
+    ironVeins: ['whetstone', 0.1], silverVeins: ['whetstone', 0.12], goldVeins: ['whetstone', 0.15],
+    wrecks: ['plates', 0.08], cars: ['plates', 0.08], dumpsters: ['plates', 0.1], safes: ['plates', 0.15],
+  },
+  zombie: 0.2,          // dents sur un zombie abattu
+  animal: 0.35,         // graisse sur un animal chassé (pas les infectés)
+  price: { scrap: 40, metal: 8 },   // chez Victor le marchand : 1 butin (très cher, exprès)
+};
 const TOOL_KINDS = {
   axe:     { name: 'une hache', icon: '🪓' },
   pickaxe: { name: 'une pioche', icon: '⛏️' },
@@ -80,7 +93,7 @@ const ORE_POWER = (n) => ({ rocks: n, copperVeins: n, ironVeins: n, silverVeins:
 const GEAR = {
   axe_rusty:     { slot: 'tool', tool: 'axe', tier: 1, name: 'Hache rouillée', icon: '🪓', cost: null,
                     desc: 'Coupe le bois (arbres, sapins, troncs, barricades). Mieux que rien.', bonus: {} },
-  axe_sharp:      { slot: 'tool', tool: 'axe', tier: 2, name: 'Hache affûtée', icon: '🪓', cost: { wood: 8, scrap: 6 },
+  axe_sharp:      { slot: 'tool', tool: 'axe', tier: 2, name: 'Hache affûtée', icon: '🪓', cost: { wood: 8, scrap: 6, sap: 1, plates: 1, whetstone: 1 },
                     desc: 'Coupe aussi les sapins et les gros troncs · +1 dégât', bonus: { power: { trees: 1, pines: 1, logs: 1, barricades: 1 } } },
   crowbar_rusty:  { slot: 'tool', tool: 'crowbar', tier: 1, name: 'Pied-de-biche rouillé', icon: '🔧', cost: null,
                     desc: 'Démonte les voitures, épaves, débris et ruines. Mieux que rien.', bonus: {} },
@@ -90,33 +103,33 @@ const GEAR = {
                     desc: 'Casse les rochers (pierre) · +1 dégât', bonus: { power: ORE_POWER(1) } },
   pickaxe:        { slot: 'tool', tool: 'pickaxe', tier: 2, name: 'Pioche en pierre', icon: '⛏️', cost: { wood: 8, stone: 10, scrap: 4 },
                     desc: 'Mine aussi le cuivre · +2 dégâts', bonus: { power: ORE_POWER(2) } },
-  pickaxe_copper: { slot: 'tool', tool: 'pickaxe', tier: 3, name: 'Pioche en cuivre', icon: '⛏️', cost: { wood: 6, copper: 10, scrap: 4 },
+  pickaxe_copper: { slot: 'tool', tool: 'pickaxe', tier: 3, name: 'Pioche en cuivre', icon: '⛏️', cost: { wood: 6, copper: 10, scrap: 4, whetstone: 2, sap: 1 },
                     desc: 'Mine aussi le fer · +3 dégâts', bonus: { power: ORE_POWER(3) } },
-  pickaxe_iron:   { slot: 'tool', tool: 'pickaxe', tier: 4, name: 'Pioche en fer', icon: '⛏️', cost: { wood: 6, metal: 12, copper: 4 }, base: 2,
+  pickaxe_iron:   { slot: 'tool', tool: 'pickaxe', tier: 4, name: 'Pioche en fer', icon: '⛏️', cost: { wood: 6, metal: 12, copper: 4, whetstone: 3, grease: 2 }, base: 2,
                     desc: 'Mine aussi l’argent · +4 dégâts', bonus: { power: ORE_POWER(4) } },
-  pickaxe_silver: { slot: 'tool', tool: 'pickaxe', tier: 5, name: 'Pioche en argent', icon: '⛏️', cost: { wood: 6, metal: 8, silver: 8 }, base: 3,
+  pickaxe_silver: { slot: 'tool', tool: 'pickaxe', tier: 5, name: 'Pioche en argent', icon: '⛏️', cost: { wood: 6, metal: 8, silver: 8, whetstone: 4, teeth: 2, plates: 2 }, base: 3,
                     desc: 'Mine aussi l’or · +5 dégâts', bonus: { power: ORE_POWER(5) } },
-  sledge:         { slot: 'tool', tool: 'crowbar', tier: 3, name: 'Masse de démolition', icon: '🔨', cost: { wood: 20, scrap: 20, stone: 12 }, base: 3,
+  sledge:         { slot: 'tool', tool: 'crowbar', tier: 3, name: 'Masse de démolition', icon: '🔨', cost: { wood: 20, scrap: 20, stone: 12, plates: 2, whetstone: 1 }, base: 3,
                     desc: 'Force aussi les coffres-forts (argent, or) · +1 dégât sur tout', bonus: { power: { all: 1 } } },
-  chainsaw:       { slot: 'tool', tool: 'axe', tier: 3, name: 'Tronçonneuse bricolée', icon: '⚙️', cost: { wood: 40, scrap: 50, metal: 15 }, base: 4,
+  chainsaw:       { slot: 'tool', tool: 'axe', tier: 3, name: 'Tronçonneuse bricolée', icon: '⚙️', cost: { wood: 40, scrap: 50, metal: 15, sap: 2, grease: 3, plates: 2 }, base: 4,
                     desc: 'Coupe le bois · +2 dégâts sur tout', bonus: { power: { all: 2 } } },
-  drill:          { slot: 'tool', tool: 'pickaxe', tier: 6, name: 'Foreuse à moteur', icon: '🪛', cost: { wood: 20, metal: 25, silver: 4, gold: 2 }, base: 4,
+  drill:          { slot: 'tool', tool: 'pickaxe', tier: 6, name: 'Foreuse à moteur', icon: '🪛', cost: { wood: 20, metal: 25, silver: 4, gold: 2, plates: 3, grease: 3, whetstone: 2 }, base: 4,
                     desc: 'Mine tout · +2 dégâts sur tout, +6 sur les minéraux', bonus: { power: { all: 2, ...ORE_POWER(4) } } },
   gloves_work:    { slot: 'gloves', name: 'Gants de travail', icon: '🧤', cost: { wood: 6, scrap: 4 },
                     desc: 'Frappe 15 % plus vite', bonus: { haste: 0.15 } },
-  gloves_armored: { slot: 'gloves', name: 'Gants renforcés', icon: '🧤', cost: { wood: 10, scrap: 15, metal: 6 }, base: 3,
+  gloves_armored: { slot: 'gloves', name: 'Gants renforcés', icon: '🧤', cost: { wood: 10, scrap: 15, metal: 6, plates: 2, teeth: 1 }, base: 3,
                     desc: 'Frappe 30 % plus vite', bonus: { haste: 0.3 } },
-  gloves_gold:    { slot: 'gloves', name: 'Gants de prospecteur', icon: '🧤', cost: { leaves: 8, metal: 8, gold: 1 }, base: 3,
+  gloves_gold:    { slot: 'gloves', name: 'Gants de prospecteur', icon: '🧤', cost: { leaves: 8, metal: 8, gold: 1, whetstone: 1, sap: 1 }, base: 3,
                     desc: 'Frappe 20 % plus vite · 15 % de chance de +1 ressource', bonus: { haste: 0.2, luck: 0.15 } },
   boots_walk:     { slot: 'boots', name: 'Bottes de marche', icon: '🥾', cost: { wood: 10, scrap: 5 },
                     desc: '+10 % de vitesse', bonus: { speed: 0.1 } },
-  boots_ranger:   { slot: 'boots', name: 'Bottes de ranger', icon: '🥾', cost: { wood: 20, scrap: 20 }, base: 3,
+  boots_ranger:   { slot: 'boots', name: 'Bottes de ranger', icon: '🥾', cost: { wood: 20, scrap: 20, grease: 2, plates: 1 }, base: 3,
                     desc: '+20 % de vitesse', bonus: { speed: 0.2 } },
   bag_woven:      { slot: 'bag', name: 'Sac en feuilles tressées', icon: '🧺', cost: { wood: 4, leaves: 15 },
                     desc: '15 % de chance de +1 ressource', bonus: { luck: 0.15 } },
-  bag_scav:       { slot: 'bag', name: 'Sac de récupération', icon: '🎒', cost: { wood: 12, scrap: 8 },
+  bag_scav:       { slot: 'bag', name: 'Sac de récupération', icon: '🎒', cost: { wood: 12, scrap: 8, grease: 1 },
                     desc: '25 % de chance de +1 ressource', bonus: { luck: 0.25 } },
-  bag_military:   { slot: 'bag', name: 'Grand sac militaire', icon: '🎒', cost: { wood: 25, scrap: 25, metal: 8 }, base: 4,
+  bag_military:   { slot: 'bag', name: 'Grand sac militaire', icon: '🎒', cost: { wood: 25, scrap: 25, metal: 8, plates: 2, grease: 2 }, base: 4,
                     desc: '60 % de chance de +1 ressource', bonus: { luck: 0.6 } },
 
   // --- Armes de corps à corps (touche E sur un zombie proche) ---
@@ -124,33 +137,33 @@ const GEAR = {
                desc: '2 dégâts, très rapide', bonus: {}, weapon: { dmg: 2, cd: 0.3 } },
   pipe:      { slot: 'melee', tier: 1, name: 'Tuyau en fer', icon: '🦯', cost: { wood: 2, scrap: 10 },
                desc: '3 dégâts', bonus: {}, weapon: { dmg: 3, cd: 0.45 } },
-  bat:       { slot: 'melee', tier: 2, name: 'Batte à clous de cuivre', icon: '🏏', cost: { wood: 10, scrap: 6, copper: 4 }, base: 2,
+  bat:       { slot: 'melee', tier: 2, name: 'Batte à clous de cuivre', icon: '🏏', cost: { wood: 10, scrap: 6, copper: 4, teeth: 2, sap: 1 }, base: 2,
                desc: '4 dégâts', bonus: {}, weapon: { dmg: 4, cd: 0.5 } },
-  machete:   { slot: 'melee', tier: 3, name: 'Machette', icon: '🗡️', cost: { wood: 5, scrap: 12, metal: 5 }, base: 3,
+  machete:   { slot: 'melee', tier: 3, name: 'Machette', icon: '🗡️', cost: { wood: 5, scrap: 12, metal: 5, whetstone: 2, teeth: 2 }, base: 3,
                desc: '5 dégâts, rapide', bonus: {}, weapon: { dmg: 5, cd: 0.38 } },
-  silver_blade: { slot: 'melee', tier: 4, name: 'Lame d’argent', icon: '⚔️', cost: { wood: 4, metal: 8, silver: 6 }, base: 3,
+  silver_blade: { slot: 'melee', tier: 4, name: 'Lame d’argent', icon: '⚔️', cost: { wood: 4, metal: 8, silver: 6, whetstone: 3, teeth: 3, sap: 1 }, base: 3,
                desc: '7 dégâts, rapide', bonus: {}, weapon: { dmg: 7, cd: 0.4 } },
 
   // --- Armes à feu (touche F : tire sur le zombie le plus proche à portée) ---
-  pistol:    { slot: 'gun', tier: 2, name: 'Pistolet artisanal', icon: '🔫', cost: { wood: 5, scrap: 10, metal: 6 }, base: 2,
+  pistol:    { slot: 'gun', tier: 2, name: 'Pistolet artisanal', icon: '🔫', cost: { wood: 5, scrap: 10, metal: 6, plates: 1, grease: 1 }, base: 2,
                desc: '4 dégâts · portée 7 cases', bonus: {}, weapon: { dmg: 4, cd: 0.45, range: 7 } },
-  shotgun:   { slot: 'gun', tier: 3, name: 'Fusil à pompe', icon: '🔫', cost: { wood: 10, scrap: 20, metal: 12 }, base: 3,
+  shotgun:   { slot: 'gun', tier: 3, name: 'Fusil à pompe', icon: '🔫', cost: { wood: 10, scrap: 20, metal: 12, plates: 2, grease: 2 }, base: 3,
                desc: '6 dégâts · touche 3 zombies · portée 5', bonus: {}, weapon: { dmg: 6, cd: 1.0, range: 5, spread: 2 } },
-  rifle:     { slot: 'gun', tier: 4, name: 'Carabine', icon: '🎯', cost: { wood: 15, scrap: 25, metal: 18, silver: 2 }, base: 4,
+  rifle:     { slot: 'gun', tier: 4, name: 'Carabine', icon: '🎯', cost: { wood: 15, scrap: 25, metal: 18, silver: 2, plates: 3, grease: 2, teeth: 2 }, base: 4,
                desc: '6 dégâts · portée 11 cases', bonus: {}, weapon: { dmg: 6, cd: 0.7, range: 11 } },
 
   // --- Métiers : cuir (chasse), pêche ---
-  gloves_leather: { slot: 'gloves', name: 'Gants en cuir', icon: '🧤', cost: { leather: 4, scrap: 2 },
+  gloves_leather: { slot: 'gloves', name: 'Gants en cuir', icon: '🧤', cost: { leather: 4, scrap: 2, grease: 1 },
                     desc: 'Frappe 20 % plus vite', bonus: { haste: 0.2 } },
-  boots_leather:  { slot: 'boots', name: 'Bottes en cuir', icon: '🥾', cost: { leather: 6, wood: 4 },
+  boots_leather:  { slot: 'boots', name: 'Bottes en cuir', icon: '🥾', cost: { leather: 6, wood: 4, grease: 1 },
                     desc: '+15 % de vitesse', bonus: { speed: 0.15 } },
-  bag_leather:    { slot: 'bag', name: 'Sac en cuir', icon: '👜', cost: { leather: 8, wood: 6 },
+  bag_leather:    { slot: 'bag', name: 'Sac en cuir', icon: '👜', cost: { leather: 8, wood: 6, grease: 2, teeth: 1 },
                     desc: '35 % de chance de +1 ressource', bonus: { luck: 0.35 } },
   rod_basic:      { slot: 'rod', tier: 1, name: 'Canne à pêche', icon: '🎣', cost: { wood: 6, leaves: 4, scrap: 2 },
                     desc: 'Pêche au bord de l’eau (E)', bonus: {} },
-  rod_metal:      { slot: 'rod', tier: 2, name: 'Canne en cuivre', icon: '🎣', cost: { wood: 4, copper: 6, leather: 2 }, base: 2,
+  rod_metal:      { slot: 'rod', tier: 2, name: 'Canne en cuivre', icon: '🎣', cost: { wood: 4, copper: 6, leather: 2, grease: 1, sap: 1 }, base: 2,
                     desc: 'Pêche · ça mord 30 % plus vite · remonte parfois une caisse (cuivre, ferraille)', bonus: { bite: 0.3 } },
-  rod_silver:     { slot: 'rod', tier: 3, name: 'Canne en argent', icon: '🎣', cost: { wood: 4, metal: 6, silver: 4, leather: 2 }, base: 3,
+  rod_silver:     { slot: 'rod', tier: 3, name: 'Canne en argent', icon: '🎣', cost: { wood: 4, metal: 6, silver: 4, leather: 2, grease: 2, sap: 2, teeth: 1 }, base: 3,
                     desc: 'Pêche · ça mord 50 % plus vite · remonte parfois un trésor (argent, or)', bonus: { bite: 0.5 } },
 
   // --- Consommables (fabriqués autant de fois qu'on veut, rangés dans l'inventaire ;
@@ -225,7 +238,8 @@ const HOT_IDX = [...Array(HOTBAR).keys()];
 const MAIN_IDX = [...Array(INV_SIZE - HOTBAR).keys()].map((i) => i + HOTBAR);
 
 const ITEMS = {};
-for (const k in RESOURCES) ITEMS[k] = { name: RESOURCES[k].name, icon: RESOURCES[k].icon, kind: 'res', desc: 'Ressource' };
+for (const k in RESOURCES) ITEMS[k] = { name: RESOURCES[k].name, icon: RESOURCES[k].icon, kind: 'res',
+  desc: RESOURCES[k].loot ? 'Butin rare : indispensable pour fabriquer les outils et l’équipement à partir du palier 2' : 'Ressource' };
 ITEMS.bullets = { name: 'Munitions', icon: '🔹', kind: 'ammo', desc: 'Balles pour les armes à feu (touche F)' };
 for (const id in GEAR) {
   const g = GEAR[id];

@@ -130,6 +130,12 @@ const RESOURCES = {
   meat:    { name: 'Viande',    icon: '🥩', color: '#e07a6a' },   // chasse
   leather: { name: 'Cuir',      icon: '🟫', color: '#b07a4a' },   // chasse
   fish:    { name: 'Poisson',   icon: '🐟', color: '#8fc8e8' },   // pêche
+  // Butins rares (voir LOOT dans gear.js) : un par métier, demandés à chaque palier d'outil
+  sap:       { name: 'Sève',               icon: '🍯', color: '#e8b04a', loot: true },   // arbres
+  whetstone: { name: 'Pierre à aiguiser',  icon: '🔷', color: '#8fb8e8', loot: true },   // rochers, filons
+  grease:    { name: 'Graisse',            icon: '🧈', color: '#f0dc8a', loot: true },   // animaux
+  teeth:     { name: 'Dents',              icon: '🦷', color: '#f4f0e6', loot: true },   // zombies
+  plates:    { name: 'Plaques renforcées', icon: '🔰', color: '#9fd0a0', loot: true },   // épaves
 };
 
 // Hauteur 3D (en cases) à partir de l'altitude du bruit (0..1).

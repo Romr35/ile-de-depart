@@ -219,6 +219,9 @@ class CoopSession {
       case 'fact':     // un invité a fait un choix avec un émissaire de faction
         if (peer) game.factions.remote(ev.peer, m.i | 0);
         break;
+      case 'buy':      // un invité achète un butin rare chez Victor
+        if (peer && typeof m.k === 'string') game.buyLoot(m.k, ev.peer);
+        break;
       case 'tame':     // un invité apprivoise le chien errant
         if (peer) game.dog.tame(ev.peer);
         break;
