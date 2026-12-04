@@ -117,7 +117,8 @@ const Models = {
     root.traverse((o) => {
       if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
       const n = o.material.name || '';
-      const key = n.startsWith('c_') ? n.slice(2) : n === 'z_skin' ? 'zskin' : n.startsWith('z_') ? n.slice(2) : n;
+      const key = n.startsWith('c_') ? n.slice(2) : n === 'z_skin' ? 'zskin' : n.startsWith('z_') ? n.slice(2)
+        : n.startsWith('zr_') ? n.slice(3) : n;   // zr_ : zombies réalistes (zr_zskin, zr_cloth…)
       if (colors[key]) {
         o.material = o.material.clone();
         o.material.color.set(colors[key]);

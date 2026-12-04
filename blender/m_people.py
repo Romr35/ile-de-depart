@@ -12,6 +12,7 @@ import math
 from mathutils import Matrix, Vector
 from kit import model, box, gbox, cyl, tube, ico, sphere, skin, join, set_pivot, empty, rough, deform, torus
 import hunyuan
+import zombie_mpfb
 
 HIP_Z, SHOULDER_Z, SHOULDER_X, HIP_X = 0.6, 0.98, 0.19, 0.085
 
@@ -119,6 +120,26 @@ def zombie_c():
 @model('zombie_d', 'people')
 def zombie_d():
     humanoid('zombie_d', dict(ZOMBIE, legs='z_cloth2'), zombie=True, shirtless=True, hunch=0.25)
+
+
+# ---------- Zombies réalistes (humain MPFB de blender/sources/humain_mpfb.blend) ----------
+ZOMBIES_R = {
+    'zombie_r1': dict(shirt='tee', pants='long', hunch=1.0, tilt=9, turn=-6, seed=1, tear=0.14),
+    'zombie_r2': dict(shirt='long', pants='torn', hunch=1.4, tilt=-12, turn=8, lean=-4, limp=6, seed=2, tear=0.2, height=1.22),
+    'zombie_r3': dict(shirt='vest', pants='long', shoes=False, hunch=0.8, tilt=5, turn=12, lean=5, seed=3, tear=0.1, height=1.27),
+    'zombie_r4': dict(shirt='tee', pants='shorts', hunch=1.2, tilt=-6, turn=-10, limp=-5, seed=4, tear=0.25, height=1.24),
+}
+
+
+def _zombie_r(name):
+    def fn():
+        zombie_mpfb.build(name, ZOMBIES_R[name])
+    return fn
+
+
+for _n in ZOMBIES_R:
+    if zombie_mpfb.available():
+        model(_n, 'people')(_zombie_r(_n))
 
 
 # ---------- Soldat tactique (le personnage du joueur) ----------

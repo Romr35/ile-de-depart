@@ -60,7 +60,11 @@
   "zombie_a",
   "zombie_b",
   "zombie_c",
-  "zombie_d"
+  "zombie_d",
+  "zombie_r1",
+  "zombie_r2",
+  "zombie_r3",
+  "zombie_r4"
  ],
  "materials": {
   "wood": {
@@ -411,6 +415,38 @@
    "color": "#ffd23a",
    "rough": 0.3,
    "glow": "#c08a00"
+  },
+  "zr_zskin": {
+   "tex": "zr_skin",
+   "color": "#ffffff",
+   "rough": 0.72,
+   "atlas": true,
+   "tint": true
+  },
+  "zr_cloth": {
+   "tex": "zr_cloth",
+   "color": "#4a4f5a",
+   "rough": 0.95,
+   "atlas": true,
+   "tint": true
+  },
+  "zr_cloth2": {
+   "tex": "zr_cloth",
+   "color": "#3a3a44",
+   "rough": 0.95,
+   "atlas": true,
+   "tint": true
+  },
+  "zr_shoe": {
+   "tex": "zr_cloth",
+   "color": "#3a3029",
+   "rough": 0.75,
+   "atlas": true
+  },
+  "zr_eye": {
+   "color": "#d6d2b8",
+   "rough": 0.15,
+   "glow": "#2e2a18"
   },
   "fur": {
    "tex": "fur",

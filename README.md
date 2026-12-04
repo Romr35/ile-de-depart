@@ -56,7 +56,10 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
 - **Modèles 3D et textures faits avec Blender** (en ligne de commande, voir plus bas) :
   le soldat du joueur (généré par l'IA Hunyuan3D-2 : cagoule, gilet porte-plaques, camouflage
   urbain, brassard à la couleur du joueur en coop, habillé sur un squelette avec genoux, coudes,
-  buste et tête : course, repos qui respire, coup de hache et visée animés en douceur), survivants, zombies, animaux, arbres, rochers, épaves, base, meubles, armes, ponton…
+  buste et tête : course, repos qui respire, coup de hache et visée animés en douceur), survivants,
+  zombies réalistes (4 variantes faites depuis un humain MPFB de `blender/sources/humain_mpfb.blend`
+  par `blender/zombie_mpfb.py` : dos voûté, yeux laiteux, peau morte avec veines, bleus et morsures
+  peints par Cycles, vêtements déchirés et tachés de sang, habillés sur legL/legR/body/armL/armR), animaux, arbres, rochers, épaves, base, meubles, armes, ponton…
   et les textures du sol. Personnage animé (marche, coup de hache), avec collisions.
 - **Monde post-apocalyptique** : terre morte, eau toxique, ciel orangé, brume et cendres qui tombent (réglages dans `js/atmosphere.js`).
 - **7 ressources** (réglages : `RESOURCES` et `OBJ_INFO` dans `js/world.js`) :

@@ -117,7 +117,8 @@ class Player {
   buildModel(colors = {}, kind = 'survivor') {
     if (kind === 'zombie') {
       const v = ZOMBIE_LOOKS;
-      const name = v.models[Math.floor(Math.random() * v.models.length)];
+      const list = v.models.some((n) => Models.has(n)) ? v.models.filter((n) => Models.has(n)) : v.fallback;
+      const name = list[Math.floor(Math.random() * list.length)];
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
       if (Models.has(name)) return this.buildGlbModel(name, { zskin: pick(v.skin), cloth: pick(v.cloth), cloth2: pick(v.cloth2) }, true);
     } else if (kind === 'soldier' && Models.has('soldier')) {
@@ -357,7 +358,9 @@ const HUMAN_SCALE = 0.74;
 
 // Apparences des zombies Blender (modèle + couleurs au hasard)
 const ZOMBIE_LOOKS = {
-  models: ['zombie_a', 'zombie_b', 'zombie_c', 'zombie_d'],
+  // Zombies réalistes (humain MPFB, blender/zombie_mpfb.py) ; anciens modèles si absents
+  models: ['zombie_r1', 'zombie_r2', 'zombie_r3', 'zombie_r4'],
+  fallback: ['zombie_a', 'zombie_b', 'zombie_c', 'zombie_d'],
   skin: ['#c9cfc0', '#b9b2a6', '#aebc9e', '#d2c4b2', '#9fae98'],
   cloth: ['#4a4f5a', '#5a4a3a', '#3e4a3a', '#6a5a4a', '#5a3a3a', '#7a7468'],
   cloth2: ['#3a3a44', '#2e2a26', '#45403a', '#3a3328'],

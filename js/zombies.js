@@ -247,9 +247,11 @@ class Zombie {
     if (this.kind.tint) {
       this.model.traverse((o) => {
         if (!o.isMesh || !o.material || !o.material.emissive) return;
+        const real = (o.material.name || '').startsWith('zr_');   // zombie réaliste : légère teinte
+        if (o.material.name === 'zr_eye') return;
         o.material = o.material.clone();
         o.material.emissive.set(this.kind.tint);
-        o.material.emissiveIntensity = 0.6;
+        o.material.emissiveIntensity = real ? 0.12 : 0.6;
       });
     }
     this.model.visible = false;

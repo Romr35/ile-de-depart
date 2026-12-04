@@ -74,6 +74,12 @@ MATERIALS = {
     'z_cloth':     dict(tex='zcloth', color='#4a4f5a', rough=0.95, uv=0.3, tint=True),
     'z_cloth2':    dict(tex='zcloth', color='#3a3a44', rough=0.95, uv=0.3, tint=True),
     'z_eye':       dict(color='#ffd23a', rough=0.3, glow='#c08a00'),
+    # Zombies réalistes (humain MPFB, voir zombie_mpfb.py) : textures peintes par Cycles
+    'zr_zskin':    dict(tex='zr_skin', color='#ffffff', rough=0.72, atlas=True, tint=True),
+    'zr_cloth':    dict(tex='zr_cloth', color='#4a4f5a', rough=0.95, atlas=True, tint=True),
+    'zr_cloth2':   dict(tex='zr_cloth', color='#3a3a44', rough=0.95, atlas=True, tint=True),
+    'zr_shoe':     dict(tex='zr_cloth', color='#3a3029', rough=0.75, atlas=True),
+    'zr_eye':      dict(color='#d6d2b8', rough=0.15, glow='#2e2a18'),
     # --- Animaux ---
     'fur':         dict(tex='fur', color='#8a6a48', rough=0.95, uv=0.3, tint=True),
     'fur_light':   dict(tex='fur', color='#d8cbb5', rough=0.95, uv=0.3),
