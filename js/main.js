@@ -344,13 +344,14 @@ class Game {
 
   // ---------- Inventaire et équipement ----------
   // chest = coffre à ouvrir en même temps (ou null)
-  openInventory(chest = null) {
+  // bench = ouvert depuis l'établi de la base : toutes les recettes (sinon, seulement BASIC_CRAFT)
+  openInventory(chest = null, bench = false) {
     if (this.state === 'title') return;
     this.dialog.close();
     this.state = 'paused';            // en solo le jeu s'arrête ; en coop le monde continue
     this.ui.setInGame(false);
     this.menu.show('inventory');
-    this.inventory.open(chest);
+    this.inventory.open(chest, bench);
     if (chest) Sound.play('door');
   }
 
@@ -692,7 +693,7 @@ class Game {
   useFurniture(it) {
     switch (it.use) {
       case 'exit': this.goThroughDoor(false); break;
-      case 'workbench': this.openInventory(); break;
+      case 'workbench': this.openInventory(null, true); break;
       case 'plans': this.requestUpgrade(); break;
       case 'sleep': this.sleep(); break;
       case 'infirmary': this.useInfirmary(); break;

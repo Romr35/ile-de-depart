@@ -87,6 +87,9 @@ const LOOT = {
   animal: 0.35,         // graisse sur un animal chassé (pas les infectés)
   price: { scrap: 40, metal: 8 },   // chez Victor le marchand : 1 butin (très cher, exprès)
 };
+// Recettes qu'on peut fabriquer partout (inventaire, touche I). Tout le reste se fabrique
+// à l'établi de la base (voir 'workbench' dans interior.js).
+const BASIC_CRAFT = ['axe_rusty', 'crowbar_rusty', 'pickaxe_wood', 'knife', 'rod_basic', 'poultice'];
 const TOOL_KINDS = {
   axe:     { name: 'une hache', icon: '🪓' },
   pickaxe: { name: 'une pioche', icon: '⛏️' },
@@ -97,11 +100,11 @@ const TOOL_KINDS = {
 const ORE_POWER = (n) => ({ rocks: n, copperVeins: n, ironVeins: n, silverVeins: n, goldVeins: n, boulders: n });
 
 const GEAR = {
-  axe_rusty:     { slot: 'tool', tool: 'axe', tier: 1, name: 'Hache rouillée', icon: '🪓', cost: null,
+  axe_rusty:     { slot: 'tool', tool: 'axe', tier: 1, starter: true, name: 'Hache rouillée', icon: '🪓', cost: { wood: 4, scrap: 2 },
                     desc: 'Coupe le bois (arbres, sapins, troncs, barricades). Mieux que rien.', bonus: {} },
   axe_sharp:      { slot: 'tool', tool: 'axe', tier: 2, name: 'Hache affûtée', icon: '🪓', cost: { wood: 8, scrap: 6, sap: 1, plates: 1, whetstone: 1 },
                     desc: 'Coupe aussi les sapins et les gros troncs · +1 dégât', bonus: { power: { trees: 1, pines: 1, logs: 1, barricades: 1 } } },
-  crowbar_rusty:  { slot: 'tool', tool: 'crowbar', tier: 1, name: 'Pied-de-biche rouillé', icon: '🔧', cost: null,
+  crowbar_rusty:  { slot: 'tool', tool: 'crowbar', tier: 1, starter: true, name: 'Pied-de-biche rouillé', icon: '🔧', cost: { wood: 4, scrap: 2 },
                     desc: 'Démonte les voitures, épaves, débris et ruines. Mieux que rien.', bonus: {} },
   crowbar:        { slot: 'tool', tool: 'crowbar', tier: 2, name: 'Pied-de-biche', icon: '🔧', cost: { wood: 6, scrap: 10 },
                     desc: 'Démonte aussi les bennes · +1 dégât', bonus: { power: { debris: 1, wrecks: 1, ruins: 1, cars: 1, dumpsters: 1 } } },
@@ -709,6 +712,7 @@ class Gear {
     if (!it || !it.cost) return 'Impossible';
     if (it.slot && this.has(id)) return 'Tu l’as déjà';
     if (it.base && game.base.level < it.base) return `Base niv. ${it.base} requise`;
+    if (!game.inventory.bench && !BASIC_CRAFT.includes(id)) return 'À fabriquer à l’établi de la base';
     const inv = game.player.inventory;
     if (Object.keys(it.cost).some((k) => (inv[k] || 0) < it.cost[k])) return 'Pas assez de ressources';
     if (!this.canGive(recipeOutput(id))) return 'Inventaire plein';

@@ -24,6 +24,7 @@ class InventoryScreen {
     this.extraEl = $('inv-extra');
     this.stats = $('inv-stats');
     this.statGrid = $('inv-statgrid');
+    this.craftTitle = $('inv-craft-title');
     // Onglets de la colonne de gauche : Personnage / Talents
     this.leftTab = 'char';
     this.ttab = 'general';
@@ -85,8 +86,9 @@ class InventoryScreen {
 
   get gear() { return this.game.gear; }
 
-  open(chest = null) {
+  open(chest = null, bench = false) {
     this.chest = chest;
+    this.bench = bench;
     this.hover = null;
     this.render(true);
   }
@@ -396,8 +398,10 @@ class InventoryScreen {
       return `<span class="${ok ? '' : 'missing'}">${c[k]} ${RESOURCES[k].icon}</span>`;
     }).join(' ');
     const rank = (id) => (!GEAR[id].slot ? 0 : GEAR[id].weapon ? 1 : 2);
+    this.craftTitle.textContent = this.bench ? '🔨 Établi' : '🛠️ Fabrication de base';
     this.put(this.craft, 'craft', (g.coop ? '<p class="note-small" style="margin:0 0 8px">Ressources partagées avec l’équipe</p>' : '')
-      + Object.keys(GEAR).filter((id) => GEAR[id].cost && (!GEAR[id].slot || !gear.has(id)))
+      + (this.bench ? '' : '<p class="note-small" style="margin:0 0 8px">🔨 Ici, seulement l’essentiel. Tout le reste se fabrique à l’<b>établi</b>, dans ta base.</p>')
+      + Object.keys(GEAR).filter((id) => GEAR[id].cost && (this.bench || BASIC_CRAFT.includes(id)) && (!GEAR[id].slot || !gear.has(id)))
         .sort((a, b) => rank(a) - rank(b)).map((id) => {
           const it = GEAR[id], block = gear.craftBlock(id, g);
           const soft = block === 'Pas assez de ressources' || block === 'Inventaire plein';

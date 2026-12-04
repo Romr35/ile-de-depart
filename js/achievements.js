@@ -82,7 +82,7 @@ const Achievements = {
     if (quests >= 1) this.unlock('QUEST_1');
     if (quests >= 10) this.unlock('QUEST_10');
     if (game.gear) {
-      if ([...game.gear.crafted].some((id) => GEAR[id] && GEAR[id].cost)) this.unlock('CRAFT_1');
+      if ([...game.gear.crafted].some((id) => GEAR[id] && GEAR[id].cost && !GEAR[id].starter)) this.unlock('CRAFT_1');
       if (Object.values(game.gear.equipped).every(Boolean)) this.unlock('FULL_GEAR');
     }
   },

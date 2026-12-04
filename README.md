@@ -152,7 +152,10 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
   - Souris : clic = prendre / poser / échanger, clic droit = la moitié / un seul,
     Maj + clic = ranger de l'autre côté, 1-9 sur une case = l'envoyer dans la barre,
     poubelle pour détruire une pile.
-  - **Atelier** : 28 objets, nourriture, munitions et **coffres** ; ce qui est fabriqué arrive
+  - **Fabrication** : avec I, seulement l'essentiel (`BASIC_CRAFT` dans `js/gear.js` : hache et
+    pied-de-biche rouillés, pioche en bois, couteau, canne à pêche, cataplasme). Tout le reste
+    (outils, armes, tenue, nourriture, munitions, coffres, défenses) se fabrique à l'**établi** de
+    la base (E devant). Ce qui est fabriqué arrive
     dans l'inventaire (outils et armes dans la barre d'objets si elle a de la place).
   - **Nourriture** (viande et poisson grillés, ragoût, cataplasme, antidote) : à garder dans
     la barre et à manger avec **R** ou **clic droit**.
