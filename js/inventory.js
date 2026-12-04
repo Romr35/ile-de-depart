@@ -23,6 +23,7 @@ class InventoryScreen {
     this.armorEl = $('inv-armor');
     this.extraEl = $('inv-extra');
     this.stats = $('inv-stats');
+    this.statGrid = $('inv-statgrid');
     this.craft = $('inv-craft');
     this.jobsEl = $('inv-jobs');
     this.cursorEl = $('inv-cursor');
@@ -127,7 +128,7 @@ class InventoryScreen {
   }
 
   accepts(box, i, id) {
-    if (box === 'armor') return !!GEAR[id] && GEAR[id].slot === i;
+    if (box === 'armor') return slotAccepts(i, id);
     return box === 'inv' || (box === 'chest' && !!this.chest);
   }
 
@@ -207,8 +208,8 @@ class InventoryScreen {
     let left = st.n;
     if (box === 'armor' || box === 'chest') {
       left = gear.inv.add(st.id, st.n, gear.order(st.id));
-    } else if (it.kind === 'gear' && ARMOR_SLOTS.includes(it.slot) && !gear.armor[it.slot]) {
-      gear.armor[it.slot] = st.id;
+    } else if (it.kind === 'gear' && gear.equipSlotFor(st.id)) {
+      gear.armor[gear.equipSlotFor(st.id)] = st.id;
       left = 0;
     } else if (this.chest) {
       left = this.chest.slots.add(st.id, st.n);
@@ -280,7 +281,8 @@ class InventoryScreen {
             + (g && g.slot ? `<em>${GEAR_SLOTS[g.slot].name}</em>` : '')
             + (use ? `<em>En main : [R] ${use}</em>` : '');
         } else if (h.box === 'armor') {
-          tip = `<b>${GEAR_SLOTS[h.i].icon} ${GEAR_SLOTS[h.i].name}</b><span>Case de tenue</span>`;
+          tip = `<b>${GEAR_SLOTS[h.i].icon} ${GEAR_SLOTS[h.i].name}</b><span>${WEAPON_SLOTS.includes(h.i)
+            ? 'Arme équipée : utilisée quand tu n’en tiens pas en main' : 'Emplacement vide · Maj + clic sur un objet pour l’équiper'}</span>`;
         }
       }
     }
@@ -323,20 +325,42 @@ class InventoryScreen {
         + extra.map((k) => `<div class="chip" data-box="extra" data-i="${k}">${ITEMS[k].icon} <b>${gear.extra[k]}</b></div>`).join('') + '</div>'
       : '');
 
-    // Tenue
-    this.put(this.armorEl, 'armor', ARMOR_SLOTS.map((k) => {
+    // Personnage : mannequin entouré de ses emplacements d'équipement
+    const eq = (k) => {
       const id = gear.armor[k];
-      return id ? this.cell('armor', k, { id, n: 1 })
+      const c = id ? this.cell('armor', k, { id, n: 1 })
         : `<div class="cell ph" data-box="armor" data-i="${k}"><span class="ic">${GEAR_SLOTS[k].icon}</span></div>`;
-    }).join(''));
+      return `<div class="eq">${c}<small>${GEAR_SLOTS[k].name}</small></div>`;
+    };
+    const onBody = (k, cls) => (gear.armor[k] ? `<span class="on-body ${cls}">${ITEMS[gear.armor[k]].icon}</span>` : '');
+    const held = gear.heldId;
+    this.put(this.armorEl, 'armor', `
+      <div class="doll">
+        <div class="doll-col">${['head', 'chest', 'legs', 'boots'].map(eq).join('')}</div>
+        <div class="doll-fig">
+          <svg viewBox="0 0 100 200" aria-hidden="true"><defs><linearGradient id="dollg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5d6b7c"/><stop offset="1" stop-color="#2d3642"/></linearGradient></defs>
+            <circle cx="50" cy="24" r="15" fill="url(#dollg)"/>
+            <path d="M30 44 Q50 38 70 44 L78 96 L70 98 L66 64 L66 110 L34 110 L34 64 L30 98 L22 96 Z" fill="url(#dollg)"/>
+            <path d="M34 110 L66 110 L64 186 L53 186 L50 124 L47 186 L36 186 Z" fill="url(#dollg)"/></svg>
+          ${onBody('head', 'b-head')}${onBody('chest', 'b-chest')}${onBody('ring', 'b-ring')}${onBody('gloves', 'b-hand')}
+          ${onBody('legs', 'b-legs')}${onBody('boots', 'b-feet')}${onBody('bag', 'b-bag')}
+          ${held ? `<span class="on-body b-held" title="En main">${ITEMS[held].icon}</span>` : ''}
+          <div class="doll-name">${(typeof Profile !== 'undefined' && Profile.exists && Profile.name) || g.stats.heir || 'Survivant'}</div>
+        </div>
+        <div class="doll-col">${['ring', 'gloves', 'bag'].map(eq).join('')}</div>
+      </div>
+      <div class="doll-weapons">${WEAPON_SLOTS.map(eq).join('')}</div>`);
+    const S = gear.stats();
+    this.put(this.statGrid, 'statgrid', Object.keys(STATS).map((k) =>
+      `<div class="stat${S[k] ? '' : ' zero'}"><span>${STATS[k].icon}</span><small>${STATS[k].name}</small><b>${S[k]}</b></div>`).join(''));
 
     // Statistiques
     const base = g.base.data;
     const dmg = (stat) => base.harvestPower + gear.powerFor(stat);
     const speed = Math.round((base.speedBonus * gear.speed - 1) * 100);
-    const gun = gear.weaponIn('gun'), held = gear.heldId;
+    const gun = gear.weaponIn('gun');
     this.put(this.stats, 'stats', `
-      <div><span>En main</span><b>${held ? `${ITEMS[held].icon} ${ITEMS[held].name}` : 'rien'}</b></div>
       <div><span>Dégâts (arbres)</span><b>${dmg('trees')}</b></div>
       <div><span>Dégâts (débris, épaves, ruines)</span><b>${dmg('debris')}</b></div>
       <div><span>Dégâts (rochers, filons)</span><b>${dmg('ironVeins')}</b></div>

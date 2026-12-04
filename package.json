@@ -1,7 +1,7 @@
 {
   "name": "ile-de-depart",
   "productName": "Ile de depart",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "description": "Jeu de survie et de construction en 3D sur une île après la fin du monde.",
   "main": "electron/main.cjs",
   "private": true,

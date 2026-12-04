@@ -47,8 +47,14 @@ const GEAR_SLOTS = {
   melee:  { name: 'Corps à corps', icon: '🔪' },
   gun:    { name: 'Arme à feu', icon: '🔫' },
   gloves: { name: 'Gants',  icon: '🧤' },
-  boots:  { name: 'Bottes', icon: '🥾' },
+  boots:  { name: 'Chaussures', icon: '🥾' },
   bag:    { name: 'Sac',    icon: '🎒' },
+  head:   { name: 'Tête',   icon: '🪖' },
+  chest:  { name: 'Torse',  icon: '🦺' },
+  legs:   { name: 'Jambes', icon: '👖' },
+  ring:   { name: 'Bague',  icon: '💍' },
+  main:   { name: 'Arme principale', icon: '⚔️' },
+  off:    { name: 'Arme secondaire', icon: '🗡️' },
   rod:    { name: 'Canne à pêche', icon: '🎣' },
 };
 
@@ -129,6 +135,29 @@ const GEAR = {
                     desc: '15 % de chance de +1 ressource', bonus: { luck: 0.15 } },
   bag_scav:       { slot: 'bag', name: 'Sac de récupération', icon: '🎒', cost: { wood: 12, scrap: 8, grease: 1 },
                     desc: '25 % de chance de +1 ressource', bonus: { luck: 0.25 } },
+  // --- Tenue du personnage (tête, torse, jambes, bague) : statistiques (voir STATS) ---
+  cap_leather:    { slot: 'head', name: 'Bonnet en cuir', icon: '🧢', cost: { leather: 3, grease: 1 },
+                    desc: 'Un peu de protection pour la tête', bonus: {}, stats: { defense: 1, resistance: 1 } },
+  helmet_metal:   { slot: 'head', tier: 2, name: 'Casque en tôle', icon: '🪖', cost: { metal: 6, scrap: 6, plates: 1 }, base: 2,
+                    desc: 'Casque bricolé, lourd mais solide', bonus: {}, stats: { defense: 3, resistance: 1 } },
+  helmet_riot:    { slot: 'head', tier: 3, name: 'Casque anti-émeute', icon: '⛑️', cost: { metal: 10, plates: 3, teeth: 2 }, base: 4,
+                    desc: 'Récupéré sur un policier zombie', bonus: {}, stats: { defense: 5, resistance: 2 } },
+  vest_leather:   { slot: 'chest', name: 'Veste en cuir', icon: '🧥', cost: { leather: 6, grease: 1 },
+                    desc: 'Protège des griffures', bonus: {}, stats: { defense: 2, resistance: 1 } },
+  armor_scrap:    { slot: 'chest', tier: 2, name: 'Plastron de ferraille', icon: '🦺', cost: { scrap: 20, metal: 8, plates: 2 }, base: 2,
+                    desc: 'Des plaques de tôle cousues sur une veste', bonus: {}, stats: { defense: 4, strength: 1 } },
+  armor_kevlar:   { slot: 'chest', tier: 3, name: 'Gilet pare-balles', icon: '🥋', cost: { metal: 14, plates: 4, grease: 2 }, base: 4,
+                    desc: 'Le meilleur gilet de l’île', bonus: {}, stats: { defense: 7, resistance: 2 } },
+  pants_leather:  { slot: 'legs', name: 'Pantalon en cuir', icon: '👖', cost: { leather: 5, sap: 1 },
+                    desc: 'Souple et résistant', bonus: {}, stats: { defense: 1, agility: 1 } },
+  pants_padded:   { slot: 'legs', tier: 2, name: 'Jambières renforcées', icon: '🩳', cost: { metal: 8, leather: 3, plates: 2 }, base: 3,
+                    desc: 'Les morsures glissent dessus', bonus: {}, stats: { defense: 3, resistance: 1 } },
+  ring_copper:    { slot: 'ring', name: 'Bague en cuivre', icon: '💍', cost: { copper: 4, sap: 1 },
+                    desc: 'Un porte-bonheur fait main', bonus: {}, stats: { strength: 1, agility: 1 } },
+  ring_silver:    { slot: 'ring', tier: 2, name: 'Bague en argent', icon: '💍', cost: { silver: 3, whetstone: 1 }, base: 3,
+                    desc: 'L’argent porte chance, dit-on', bonus: { luck: 0.1 }, stats: { agility: 2, attack: 1 } },
+  ring_gold:      { slot: 'ring', tier: 3, name: 'Chevalière en or', icon: '💍', cost: { gold: 2, teeth: 2 }, base: 4,
+                    desc: 'La bague d’un chef', bonus: {}, stats: { strength: 2, attack: 2, resistance: 2 } },
   bag_military:   { slot: 'bag', name: 'Grand sac militaire', icon: '🎒', cost: { wood: 25, scrap: 25, metal: 8, plates: 2, grease: 2 }, base: 4,
                     desc: '60 % de chance de +1 ressource', bonus: { luck: 0.6 } },
 
@@ -231,7 +260,36 @@ const GEAR = {
 // ------------------------------------------------------------
 const HOTBAR = 9;                 // cases 0 à 8 = barre d'objets
 const INV_SIZE = 36;              // 9 (barre) + 27 (sac)
-const ARMOR_SLOTS = ['gloves', 'boots', 'bag'];
+// Emplacements du personnage : tenue (WEAR_SLOTS) + 2 armes équipées (corps à corps ou à feu)
+const ARMOR_SLOTS = ['head', 'chest', 'legs', 'boots', 'gloves', 'ring', 'bag', 'main', 'off'];
+const WEAR_SLOTS = ['head', 'chest', 'legs', 'boots', 'gloves', 'ring', 'bag'];
+const WEAPON_SLOTS = ['main', 'off'];
+// Cet objet va-t-il dans cet emplacement ?
+function slotAccepts(k, id) {
+  const g = GEAR[id];
+  if (!g) return false;
+  return WEAPON_SLOTS.includes(k) ? g.slot === 'melee' || g.slot === 'gun' : g.slot === k;
+}
+
+// Statistiques du personnage (données par l'équipement porté ; on les développera ensuite).
+// Pour l'instant : la défense réduit les dégâts reçus (3 % par point, 60 % au plus).
+const STATS = {
+  attack:     { icon: '⚔️', name: 'Attaque' },
+  defense:    { icon: '🛡️', name: 'Défense' },
+  speed:      { icon: '👟', name: 'Vitesse' },
+  agility:    { icon: '🤸', name: 'Agilité' },
+  resistance: { icon: '💪', name: 'Résistance' },
+  strength:   { icon: '🏋️', name: 'Force' },
+};
+// Statistiques tirées des bonus existants : bottes -> vitesse, gants -> agilité, armes -> attaque
+for (const id in GEAR) {
+  const g = GEAR[id], s = g.stats = { ...(g.stats || {}) };
+  if (g.bonus && g.bonus.speed) s.speed = (s.speed || 0) + Math.round(g.bonus.speed * 20);
+  if (g.bonus && g.bonus.haste) s.agility = (s.agility || 0) + Math.round(g.bonus.haste * 20);
+  if (g.weapon) s.attack = (s.attack || 0) + g.weapon.dmg;
+}
+const statText = (id) => Object.entries((GEAR[id] && GEAR[id].stats) || {}).filter(([, n]) => n)
+  .map(([k, n]) => `${STATS[k].icon} ${STATS[k].name} +${n}`).join(' · ');
 const HAND_SLOTS = ['tool', 'melee', 'gun', 'rod'];
 const STACK_MAX = { res: 64, ammo: 64, food: 16, place: 16, gear: 1 };
 const HOT_IDX = [...Array(HOTBAR).keys()];
@@ -262,8 +320,9 @@ const tierOf = (id) => (GEAR[id] && GEAR[id].tier) || 1;
 const harvestTier = (stat) => HARVEST_TIER[stat] || 1;
 const ROD_LOOT = { 2: 'caisses (cuivre, ferraille)', 3: 'trésors (argent, or)' };
 function tierNote(id) {
-  const g = GEAR[id];
-  if (!g || !g.tier) return '';
+  const g = GEAR[id], st = statText(id);
+  if (!g) return '';
+  if (!g.tier) return st ? `<br><i class="stat-line">${st}</i>` : '';
   let opens = [];
   if (g.tool) {
     const names = {};
@@ -272,7 +331,7 @@ function tierNote(id) {
       && (g.tier === 1 ? harvestTier(s) === 1 : harvestTier(s) > 1 && harvestTier(s) <= g.tier && (harvestTier(s) === g.tier || g.tier >= 6)))
       .map((s) => names[s]).filter(Boolean);
   } else if (g.slot === 'rod' && ROD_LOOT[g.tier]) opens = [ROD_LOOT[g.tier]];
-  return ` · <b>Palier ${g.tier}</b>${opens.length ? ` : ${opens.join(', ')}` : ''}`;
+  return ` · <b>Palier ${g.tier}</b>${opens.length ? ` : ${opens.join(', ')}` : ''}${st ? `<br><i class="stat-line">${st}</i>` : ''}`;
 }
 function heldModelKey(id) {
   if (!id) return null;
@@ -371,7 +430,7 @@ class Gear {
     this.inv = new Slots(INV_SIZE);
     this.inv.s[0] = { id: 'axe_rusty', n: 1 };          // outils de départ
     this.inv.s[1] = { id: 'crowbar_rusty', n: 1 };
-    this.armor = { gloves: null, boots: null, bag: null };
+    this.armor = Object.fromEntries(ARMOR_SLOTS.map((k) => [k, null]));
     this.sel = 0;                         // case choisie dans la barre d'objets
     this.crafted = new Set(['axe_rusty', 'crowbar_rusty']);
     this.cursor = null;                   // pile tenue à la souris (écran d'inventaire)
@@ -410,7 +469,7 @@ class Gear {
   give(id, n) {
     if (!ITEMS[id] || n <= 0) return 0;
     const it = ITEMS[id];
-    if (it.kind === 'gear' && ARMOR_SLOTS.includes(it.slot) && !this.armor[it.slot]) {
+    if (it.kind === 'gear' && WEAR_SLOTS.includes(it.slot) && !this.armor[it.slot]) {
       this.armor[it.slot] = id;
       n--;
     }
@@ -446,7 +505,7 @@ class Gear {
   canGive(out) {
     return Object.keys(out).every((id) => {
       const it = ITEMS[id];
-      const auto = it && it.kind === 'gear' && ARMOR_SLOTS.includes(it.slot) && !this.armor[it.slot] ? 1 : 0;
+      const auto = it && it.kind === 'gear' && WEAR_SLOTS.includes(it.slot) && !this.armor[it.slot] ? 1 : 0;
       return this.inv.space(id) >= out[id] - auto;
     });
   }
@@ -500,8 +559,10 @@ class Gear {
 
   // Arme utilisable : { id, ...GEAR[id] } ou null.
   // Corps à corps : celle qu'on tient. Arme à feu : celle qu'on tient, sinon la première de la barre.
+  // Sinon, l'arme équipée sur le personnage (principale, puis secondaire).
   weaponIn(slot) {
-    const id = slot === 'gun' ? this.heldOf('gun') || this.hotbarOf('gun') : this.heldOf(slot);
+    const worn = WEAPON_SLOTS.map((k) => this.armor[k]).find((w) => w && GEAR[w] && GEAR[w].slot === slot) || null;
+    const id = this.heldOf(slot) || worn || (slot === 'gun' ? this.hotbarOf('gun') : null);
     return id ? { id, ...GEAR[id] } : null;
   }
 
@@ -530,7 +591,7 @@ class Gear {
     if (g.read) return 'Lire';
     if (g.rest) return 'Boire';
     if (g.heal || g.cure) return 'Manger';
-    if (ARMOR_SLOTS.includes(g.slot)) return 'Porter';
+    if (WEAR_SLOTS.includes(g.slot)) return 'Porter';
     return '';
   }
 
@@ -549,6 +610,23 @@ class Gear {
       const p = it.bonus.power || {};
       return s + (p[stat] || 0) + (p.all || 0);
     }, 0);
+  }
+  // Emplacement libre où ranger cet objet d'un clic (tenue, ou arme principale puis secondaire)
+  equipSlotFor(id) {
+    const g = GEAR[id];
+    if (!g) return null;
+    if (WEAR_SLOTS.includes(g.slot)) return this.armor[g.slot] ? null : g.slot;
+    if (g.slot === 'melee' || g.slot === 'gun') return WEAPON_SLOTS.find((k) => !this.armor[k]) || null;
+    return null;
+  }
+  // Statistiques du personnage (tenue + armes équipées)
+  stats() {
+    const out = Object.fromEntries(Object.keys(STATS).map((k) => [k, 0]));
+    for (const k of ARMOR_SLOTS) {
+      const g = this.armor[k] && GEAR[this.armor[k]];
+      if (g) for (const s in g.stats || {}) out[s] += g.stats[s];
+    }
+    return out;
   }
   get speed() { return 1 + this.sum('speed'); }
   get haste() { return Math.min(0.6, this.sum('haste')); }
@@ -583,7 +661,7 @@ class Gear {
       this.inv.load(data.slots);
       for (const k of ARMOR_SLOTS) {
         const id = data.armor && data.armor[k];
-        this.armor[k] = id && GEAR[id] && GEAR[id].slot === k ? id : null;
+        this.armor[k] = id && slotAccepts(k, id) ? id : null;
       }
       this.sel = clamp(data.sel | 0, 0, HOTBAR - 1);
       for (const id of data.crafted || []) if (GEAR[id]) this.crafted.add(id);

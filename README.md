@@ -132,6 +132,11 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
     → pierre (**cuivre**) → cuivre (fer) → fer (argent) → argent (or) → foreuse. Hache : sapins et
     troncs au palier 2. Pied-de-biche : bennes au palier 2, coffres-forts à la masse (palier 3).
     Canne en cuivre / en argent : caisses et trésors repêchés. Le palier s'affiche à l'atelier.
+  - **Personnage** (inventaire, colonne de gauche) : mannequin avec 9 emplacements (tête,
+    torse, jambes, chaussures, gants, bague, sac, arme principale, arme secondaire). La tenue
+    donne des **statistiques** (`STATS` dans `js/gear.js` : attaque, défense, vitesse, agilité,
+    résistance, force). Pour l'instant seule la défense agit (−3 % de dégâts par point).
+    Les armes équipées servent quand on n'en tient pas en main.
   - **Butins rares** (`LOOT` dans `js/gear.js`) : un par métier, demandés (avec les ressources)
     par les outils et l'équipement à partir du palier 2 : **sève** 🍯 (arbres), **pierre à
     aiguiser** 🔷 (rochers, filons), **graisse** 🧈 (animaux), **dents** 🦷 (zombies), **plaques

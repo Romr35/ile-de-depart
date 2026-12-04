@@ -435,7 +435,7 @@ class Game {
     if (!it) return;
     if (it.build) this.placeBuild(id);
     else if (it.place) this.placeChest();
-    else if (ARMOR_SLOTS.includes(it.slot)) {
+    else if (WEAR_SLOTS.includes(it.slot)) {
       // Une tenue en main : on la porte (l'ancienne prend sa place dans la barre)
       const old = gear.armor[it.slot];
       gear.armor[it.slot] = id;
@@ -1228,6 +1228,8 @@ class Game {
   hurtPlayer(amount) {
     if (this.dev.god) return;   // mode dev : invincible
     if (this.truck && this.truck.driving && this.truck.level >= 4) return;   // camion blindé
+    // Défense de l'équipement : 3 % de dégâts en moins par point (60 % au plus)
+    amount = Math.max(1, Math.round(amount * (1 - Math.min(0.6, this.gear.stats().defense * 0.03))));
     const infected = this.health.hurt(amount);
     Sound.play('hurt');
     this.effects.text(this.to3D(this.player.x, this.player.y, 2.1), `-${amount}`, '#ff6b6b');
