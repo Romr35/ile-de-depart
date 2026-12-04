@@ -17,7 +17,7 @@ const FP = {
   pitchMax: 1.4,     // regarder en haut / en bas
   aimCos: 0.5,       // récolte, coups, coffres : jusqu'à 60° du centre de l'écran
   gunCos: 0.94,      // tir : à peu près au centre de l'écran (~20°)
-  eyeLift: 0.08,     // yeux un peu au-dessus de la tête du modèle : regard à 0,85 du sol (avant : 1,17)
+  eyeLift: 0.01,     // yeux juste au-dessus de la tête du modèle : regard à 0,78 du sol
 };
 
 class FirstPerson {
