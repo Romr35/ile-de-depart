@@ -166,6 +166,27 @@
     .stat span { font-size: 18px; } .stat small { font-size: 11px; color: #aab3bd; } .stat b { font-size: 17px; color: #9ff59f; }
     .stat.zero b { color: #7c858f; }
     .stat-line { font-style: normal; color: #9fd8ff; }
+    #inv-ltabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .ltab { flex: 1; font: inherit; font-size: 15px; font-weight: 700; padding: 7px 4px; border-radius: 8px; cursor: pointer;
+            color: #c9d2dd; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); }
+    .ltab.on { color: #ffe07a; background: rgba(255,224,122,0.16); border-color: rgba(255,224,122,0.5); }
+    .ltab i, .ttab i { font-style: normal; font-size: 12px; background: #c0562a; color: #fff; border-radius: 9px; padding: 0 6px; }
+    .ttabs { display: flex; gap: 4px; margin: 10px 0 8px; }
+    .ttab { position: relative; flex: 1; font-size: 20px; padding: 5px 0; border-radius: 7px; cursor: pointer;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); }
+    .ttab.on { background: rgba(255,224,122,0.18); border-color: rgba(255,224,122,0.55); }
+    .ttab i { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; padding: 0; border-radius: 50%; }
+    .ttitle { margin: 4px 0 8px; color: #ffe07a; font-size: 15px; }
+    .job.gen { padding: 8px 10px; border-radius: 8px; background: rgba(255,224,122,0.08); }
+    .talent { display: flex; align-items: center; gap: 8px; padding: 7px 8px; margin-bottom: 6px; border-radius: 8px;
+              background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+    .talent.on { border-color: rgba(159,245,159,0.45); background: rgba(159,245,159,0.08); }
+    .talent.locked { opacity: 0.55; }
+    .talent-icon { font-size: 22px; width: 28px; text-align: center; }
+    .talent-text { flex: 1; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; }
+    .talent-text b small { color: #9ff59f; font-size: 12px; }
+    .talent-text span { color: #c9d2dd; font-size: 12px; }
+    .talent-text em { font-style: normal; color: #ff9c9c; font-size: 12px; }
     #inv-details summary { cursor: pointer; color: #ffe07a; font-weight: 700; font-size: 15px; margin-top: 14px; }
     .cells { display: grid; grid-template-columns: repeat(9, 50px); gap: 4px; }
     .cells.armor { grid-template-columns: repeat(3, 50px); }
@@ -405,14 +426,17 @@
     <!-- Inventaire (voir js/inventory.js) -->
     <div id="inventory-screen" class="screen dim hidden">
       <div class="inv-grid">
-        <div class="inv-col panel">
-          <h3>🧍 Personnage</h3>
+        <div class="inv-col panel" id="inv-left">
+          <div id="inv-ltabs"></div>
+          <div id="inv-talents" class="hidden"></div>
+          <div id="inv-char">
           <div id="inv-armor"></div>
           <h3>Statistiques</h3>
           <div id="inv-statgrid" class="stat-grid"></div>
           <details id="inv-details"><summary>Dégâts et bonus</summary><div id="inv-stats"></div></details>
           <h3>Métiers</h3>
           <div id="inv-jobs"></div>
+          </div>
         </div>
         <div class="inv-col panel inv-mid">
           <div id="inv-chest" class="hidden">

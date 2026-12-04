@@ -24,8 +24,27 @@ class InventoryScreen {
     this.extraEl = $('inv-extra');
     this.stats = $('inv-stats');
     this.statGrid = $('inv-statgrid');
+    // Onglets de la colonne de gauche : Personnage / Talents
+    this.leftTab = 'char';
+    this.ttab = 'general';
+    this.talentsEl = $('inv-talents');
+    $('inv-left').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ltab],[data-ttab],[data-talent]');
+      if (!b || b.disabled) return;
+      b.blur();
+      if (b.dataset.ltab) this.leftTab = b.dataset.ltab;
+      else if (b.dataset.ttab) this.ttab = b.dataset.ttab;
+      else if (this.game.jobs.learn(b.dataset.talent)) {
+        Sound.play('upgrade');
+        Save.save(this.game);
+      } else Sound.play('deny');
+      Sound.play('click');
+      this.render(true);
+    });
     this.craft = $('inv-craft');
     this.jobsEl = $('inv-jobs');
+    this.tabsEl = $('inv-ltabs');
+    this.charEl = $('inv-char');
     this.cursorEl = $('inv-cursor');
     this.tipEl = $('inv-tip');
     this.pickupBtn = $('inv-pickup');
@@ -389,6 +408,13 @@ class InventoryScreen {
         }).join(''));
 
     this.put(this.jobsEl, 'jobs', g.jobs ? g.jobs.html() : '');
+    // Onglets Personnage / Talents
+    const jb = g.jobs, pts = jb ? ['general', ...Object.keys(JOBS)].reduce((s, t) => s + Math.max(0, jb.points(t)), 0) : 0;
+    this.put(this.tabsEl, 'ltabs', `<button class="ltab${this.leftTab === 'char' ? ' on' : ''}" data-ltab="char">🧍 Personnage</button>`
+      + `<button class="ltab${this.leftTab === 'talents' ? ' on' : ''}" data-ltab="talents">⭐ Talents${pts ? ` <i>${pts}</i>` : ''}</button>`);
+    this.charEl.classList.toggle('hidden', this.leftTab !== 'char');
+    this.talentsEl.classList.toggle('hidden', this.leftTab !== 'talents');
+    if (this.leftTab === 'talents' && jb) this.put(this.talentsEl, 'talents', jb.talentsHtml(this.ttab));
     this.placeFloating();
   }
 }

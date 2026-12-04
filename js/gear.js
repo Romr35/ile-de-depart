@@ -626,9 +626,10 @@ class Gear {
       const g = this.armor[k] && GEAR[this.armor[k]];
       if (g) for (const s in g.stats || {}) out[s] += g.stats[s];
     }
+    if (this.jobs) for (const s in out) out[s] += this.jobs.stat(s);   // talents
     return out;
   }
-  get speed() { return 1 + this.sum('speed'); }
+  get speed() { return (1 + this.sum('speed')) * (this.jobs ? this.jobs.mul('moveSpeed') : 1); }
   get haste() { return Math.min(0.6, this.sum('haste')); }
   get luck() { return Math.min(1, this.sum('luck')); }
 

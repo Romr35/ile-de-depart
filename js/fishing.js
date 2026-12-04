@@ -95,11 +95,12 @@ class Fishing {
   // Paliers de canne : la canne en cuivre remonte parfois une caisse, celle en argent un trésor
   treasure() {
     const g = this.game, tier = tierOf(this.rod()), s = this.spot;
-    if (tier >= 3 && Math.random() < 0.12) {
+    const bonus = g.jobs.mul('treasure') - 1;
+    if (tier >= 3 && Math.random() < 0.12 + bonus) {
       const gold = Math.random() < 0.35, n = gold ? 1 : 1 + Math.floor(Math.random() * 2);
       g.giveRes(gold ? 'gold' : 'silver', n, s.x, s.y);
       g.ui.toast(`💎 Un coffret rouillé au bout du fil : +${n} ${RESOURCES[gold ? 'gold' : 'silver'].icon} !`, '#ffd34d');
-    } else if (tier >= 2 && Math.random() < 0.2) {
+    } else if (tier >= 2 && Math.random() < 0.2 + bonus) {
       const copper = Math.random() < 0.5, n = copper ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 3);
       g.giveRes(copper ? 'copper' : 'scrap', n, s.x, s.y);
       g.ui.toast(`📦 Une caisse engloutie remonte avec le poisson : +${n} ${RESOURCES[copper ? 'copper' : 'scrap'].icon}`, '#e0874a');

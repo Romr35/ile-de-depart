@@ -186,7 +186,7 @@ class CoopSession {
       case 'hit':
         if (peer && game.world.objects[m.i] === m.type) {
           // bonus de l'équipement de l'invité (limités par sécurité)
-          game.resolveHit(m.i, ev.peer, { p: clamp(m.p || 0, 0, 7), l: clamp(m.l || 0, 0, 1.5) });
+          game.resolveHit(m.i, ev.peer, { p: clamp(m.p || 0, 0, 14), l: clamp(m.l || 0, 0, 2), lb: clamp(m.lb || 0, 0, 0.3) });
         }
         break;
       case 'up':

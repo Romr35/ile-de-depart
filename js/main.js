@@ -94,6 +94,7 @@ class Game {
     if (saved) this.gear.load(saved.gear, !!welcome);   // les objets te suivent aussi en coop
     this.jobs = new Jobs();                    // métiers personnels (voir jobs.js)
     if (saved) this.jobs.load(saved.jobs);
+    this.gear.jobs = this.jobs;                // talents : statistiques, vitesse, chance (voir gear.js)
     this.fishing = new Fishing(this);          // pêche (voir fishing.js)
     this.herd = new Herd(this);                // animaux à chasser (voir animals.js)
     this.player = new Player(this.base.x, this.base.y + CONFIG.TILE * 2.2,
@@ -391,6 +392,7 @@ class Game {
     let lost = 0;
     for (const k in out) lost += this.gear.give(k, out[k]);
     this.gear.crafted.add(id);
+    this.generalXp(it.slot ? 8 : 2);
     if (this.inside) this.interior.refreshRack(this.gear);
     Sound.play(it.slot ? 'upgrade' : 'collect');
     const where = it.slot && ARMOR_SLOTS.includes(it.slot) && Object.values(this.gear.armor).includes(id) ? 'porté'
@@ -824,12 +826,12 @@ class Game {
     // Bruit : taper sur de la tôle s'entend de plus loin que couper du bois
     const tool = Gear.toolFor(stat);
     if (tool) this.makeNoise(target.x, target.y, tool === 'axe' ? ZOMBIE.noise.chop : ZOMBIE.noise.metal);
-    const bonus = { p: this.gear.powerFor(stat) + (this.dev.oneHit ? 9999 : 0), l: this.gear.luck };
-    // Métier de mineur : coups plus forts et minerai en plus sur les rochers et filons
-    if (JOB_XP[stat] && JOB_XP[stat][0] === 'miner') {
-      bonus.p += Math.floor(this.jobs.rank('miner') / 3);
-      bonus.l += this.jobs.mineExtraChance();
-    }
+    const bonus = { p: this.gear.powerFor(stat) + this.jobs.power(stat) + (this.dev.oneHit ? 9999 : 0),
+      l: this.gear.luck + this.jobs.extraChance(stat) };
+    // Métier de mineur : coups plus forts sur les rochers et filons
+    if (JOB_XP[stat] && JOB_XP[stat][0] === 'miner') bonus.p += Math.floor(this.jobs.rank('miner') / 3);
+    // Talents : chance en plus de trouver le butin rare de ce métier
+    if (LOOT.from[stat]) bonus.lb = this.jobs.lootBonus(LOOT.from[stat][0]);
 
     // En coop, c'est l'hôte qui décide du résultat.
     if (this.isClient) Net.api.send('host', { t: 'hit', i: target.index, type: target.type, ...bonus });
@@ -858,7 +860,7 @@ class Game {
       }
       // Butin rare du métier (sève, pierre à aiguiser, plaques renforcées)
       const lt = LOOT.from[info.stat];
-      if (lt && Math.random() < lt[1]) { msg.lt = lt[0]; player.inventory[lt[0]] = (player.inventory[lt[0]] || 0) + 1; }
+      if (lt && Math.random() < lt[1] + (bonus.lb || 0)) { msg.lt = lt[0]; player.inventory[lt[0]] = (player.inventory[lt[0]] || 0) + 1; }
     }
     this.applyHitResult(msg);
     if (this.coop) this.coop.broadcastResult(msg);
@@ -949,14 +951,25 @@ class Game {
   jobXp(action, x, y) {
     const j = JOB_XP[action];
     if (!j) return;
-    const up = this.jobs.gainFor(action);
+    const { up, gup } = this.jobs.gainFor(action);
     const job = JOBS[j[0]];
     this.effects.text(this.to3D(x, y, 3), `+${j[1]} XP ${job.icon}`, job.color);
     if (up) {
       Sound.play('upgrade');
-      this.ui.toast(`${job.icon} ${job.name} : niveau ${up} ! ${job.bonus(up - 1)}`, job.color);
+      this.ui.toast(`${job.icon} ${job.name} : niveau ${up} ! ${job.bonus(up - 1)} · +1 point de talent (I)`, job.color);
       Achievements.check(this);
     }
+    if (gup) this.generalUp(gup);
+  }
+
+  // XP générale seule (fabriquer…)
+  generalXp(n) {
+    const gup = this.jobs.gainGeneral(n);
+    if (gup) this.generalUp(gup);
+  }
+  generalUp(l) {
+    Sound.play('upgrade');
+    this.ui.toast(`⭐ Niveau général ${l} ! +1 point de talent général (I → Talents)`, '#ffe07a');
   }
 
   // Tout le monde : applique le résultat d'un coup (message 'hit' ou 'rm').
@@ -1148,7 +1161,7 @@ class Game {
         for (const [iid, chance, a, b] of life.items || []) if (Math.random() < chance) loot.items.push([iid, randInt(a, b)]);
         if (life.ammo) loot.ammo = randInt(life.ammo[0], life.ammo[1]);
       }
-      if (Math.random() < LOOT.zombie) { loot.res.teeth = (loot.res.teeth || 0) + 1; this.player.inventory.teeth = (this.player.inventory.teeth || 0) + 1; }
+      if (Math.random() < LOOT.zombie + (by === this.myId ? this.jobs.lootBonus('teeth') : 0)) { loot.res.teeth = (loot.res.teeth || 0) + 1; this.player.inventory.teeth = (this.player.inventory.teeth || 0) + 1; }
       if (z.life === 'oldself') {   // ton ancien perso : il rend ce qu'il portait (voir heritage.js)
         for (const [k, n] of Object.entries(this.heritage.loot())) { loot.res[k] = n; this.player.inventory[k] = (this.player.inventory[k] || 0) + n; }
       }
