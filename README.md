@@ -187,6 +187,13 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
   gratuitement). La base et les campements sont des zones sûres ; la base régénère les PV.
   À 0 PV, on se réveille à la base (au ponton dans les autres régions). On tue les zombies avec E (ils lâchent de la ferraille).
   Tous les réglages (`ZOMBIE`, `HEALTH`) sont en haut de `js/zombies.js`.
+  **Intelligence** (`Horde.think`, calculée par l'hôte) : ils voient dans un cône devant eux, et pas à
+  travers les ruines, voitures ou rochers (les arbres cachent un peu) ; de dos, ils t'entendent seulement
+  si tu marches tout près. Forêt, nuit, brouillard et rester immobile les gênent. Ils mettent un instant
+  à te repérer (« ? » au-dessus de la tête), puis foncent (« ! ») et préviennent leurs voisins. S'ils te
+  perdent de vue, ils vont là où tu allais puis fouillent autour. Ils contournent les obstacles (chemin A*
+  sur les cases) et ne tapent dans une barricade que si le détour est trop long. À plusieurs, ils
+  t'encerclent ; les coureurs foncent droit sur toi. Touchés, ils savent d'où vient le coup.
 - **Armes** (à fabriquer à l'atelier, touche I) :
   - corps à corps (touche E) : couteau, tuyau en fer, batte cloutée, machette ;
   - armes à feu (touche F, visée automatique sur le zombie le plus proche à portée) :

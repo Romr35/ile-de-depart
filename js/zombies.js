@@ -71,6 +71,27 @@ const ZOMBIE_LIVES = {
 const ZOMBIE_LIFE_CHANCE = 0.6;    // part des rôdeurs et coureurs qui ont une ancienne vie reconnaissable
 const ZOMBIE_LIFE_KEYS = ['postman', 'doctor', 'cook', 'worker', 'lumberjack'];
 
+// Icône au-dessus d'un zombie : 1 = « ? » (il cherche), 2 = « ! » (il t'a repéré). Matériaux partagés.
+const ZOMBIE_MARKS = {};
+function zombieMark(kind) {
+  if (ZOMBIE_MARKS[kind]) return ZOMBIE_MARKS[kind];
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d');
+  x.font = 'bold 54px sans-serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.lineWidth = 8;
+  x.strokeStyle = 'rgba(0,0,0,0.75)';
+  x.fillStyle = kind === 2 ? '#ff4a3a' : '#ffd23a';
+  const t = kind === 2 ? '!' : '?';
+  x.strokeText(t, 32, 35);
+  x.fillText(t, 32, 35);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return (ZOMBIE_MARKS[kind] = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+}
+
 // Ancienne vie : décidée par le numéro du zombie, donc la même chez l'hôte et les invités
 // (son modèle 3D en dépend : tenue de facteur, blouse de médecin…).
 function zombieLifeFor(id, type) {
@@ -269,6 +290,14 @@ class Zombie {
       });
     }
     this.model.visible = false;
+    // « ? » (il cherche) et « ! » (il t'a vu) au-dessus de la tête
+    this.icon = 0;
+    this.mark = new THREE.Sprite(zombieMark(1));
+    this.mark.scale.set(0.42, 0.42, 1);
+    this.mark.position.y = 2.0;
+    this.mark.visible = false;
+    this.mark.renderOrder = 10;
+    this.model.add(this.mark);
     // Pas de hache pour les zombies
     for (const c of this.body.armR.children) if (c.type === 'Group') c.visible = false;
     this.wanderT = 0;
@@ -299,6 +328,9 @@ class Zombie {
     this.home = null;        // gardien d'un lieu (voir places.js) : { x, y, r }
     this.migrate = null;     // membre d'une horde migratoire (Horde.mig)
     this.slowT = 0;          // ralenti (fosse à pieux)
+    this.memory = null;      // dernier endroit où il a vu (ou entendu) sa proie
+    this.spot = 0;           // 0 → 1 : il est en train de te repérer
+    this.alertT = 0; this.icon = 0; this.path = null; this.sideT = 0;
     this.model.visible = true;
     this.model.rotation.x = 0;
     this.model.scale.set(0.9 * this.kind.sx, 0.9 * this.kind.sy, 0.9 * this.kind.sx);
@@ -307,6 +339,7 @@ class Zombie {
   die() {
     if (!this.alive) return;
     this.alive = false;
+    this.icon = 0;
     this.dying = 1;
     this.respawnT = ZOMBIE.respawnDelay;
   }
@@ -314,6 +347,7 @@ class Zombie {
   hide() {
     this.alive = false;
     this.dying = 0;
+    this.icon = 0;
     this.model.visible = false;
   }
 
@@ -326,6 +360,11 @@ class Zombie {
       this.model.position.y = world.heightAt(this.x, this.y) - Math.max(0, k - 0.5) * 0.8;
       if (this.dying <= 0) this.model.visible = false;
       return;
+    }
+    this.mark.visible = this.alive && this.icon > 0;
+    if (this.mark.visible) {
+      this.mark.material = zombieMark(this.icon);
+      this.mark.position.y = 2.0 + Math.sin(performance.now() / 160) * 0.05;
     }
     if (!this.alive) return;
     this.body.syncModel(world, dt);
@@ -426,8 +465,10 @@ class Horde {
     for (const z of this.zombies) {
       z.hide();
       z.target = null;
+      z.memory = null;
       z.respawnT = 0;
     }
+    this.pvel = {};
     this.populate();
   }
 
@@ -481,66 +522,382 @@ class Horde {
     return null;
   }
 
-  // Intelligence (hôte ou solo)
-  think(z, dt, players) {
-    const T = CONFIG.TILE, w = this.game.world;
+  // ------------------------------------------------------------
+  //  Intelligence (hôte ou solo). Les invités reçoivent juste les positions (snapshot).
+  //  - Vue : un cône devant lui, bloqué par les ruines, voitures, rochers… (les arbres cachent un peu).
+  //    De dos, il t'entend seulement si tu marches tout près. Forêt, nuit, brouillard : il voit moins loin.
+  //  - Il met un instant à te repérer (« ? »), puis te poursuit (« ! ») et prévient ceux d'à côté.
+  //  - Mémoire : s'il te perd de vue, il va là où tu allais, puis fouille les alentours.
+  //  - Chemins : il contourne les obstacles (A* sur les cases) au lieu de foncer dans un mur.
+  //  - En groupe, ils t'encerclent au lieu de te suivre en file ; les coureurs foncent droit sur toi.
+  // ------------------------------------------------------------
 
-    // Cible : le joueur le plus proche à portée
-    const range = (z.target ? ZOMBIE.loseRange : ZOMBIE.aggroRange) * T * (this.game.sightMul || 1);   // brouillard
-    let best = null, bestD = range;
-    for (const p of players) {
-      const d = Math.hypot(p.x - z.x, p.y - z.y);
-      if (d < bestD) { bestD = d; best = p; }
+  // Ce qui gêne la vue sur une case : 1 = bloque (montagne, ruine, voiture…), 0.34 = cache un peu (arbre)
+  sightCost(tx, ty) {
+    const w = this.game.world;
+    if (w.getTile(tx, ty) === TILE.MOUNTAIN) return 1;
+    const o = w.getObject(tx, ty);
+    if (!o) return 0;
+    return OBJ_INFO[o].hitbox.w >= 20 ? 1 : 0.34;
+  }
+
+  // Visibilité entre deux points (pixels) : 0 = caché, 1 = bien visible
+  visibility(x0, y0, x1, y1) {
+    const T = CONFIG.TILE, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (T * 0.4));
+    const endK = Math.floor(y1 / T) * 65536 + Math.floor(x1 / T);
+    let v = 1, last = Math.floor(y0 / T) * 65536 + Math.floor(x0 / T);
+    for (let i = 1; i < n; i++) {
+      const f = i / n, tx = Math.floor((x0 + (x1 - x0) * f) / T), ty = Math.floor((y0 + (y1 - y0) * f) / T);
+      const k = ty * 65536 + tx;
+      if (k === last || k === endK) continue;
+      last = k;
+      v -= this.sightCost(tx, ty);
+      if (v <= 0) return 0;
     }
-    // Hurleur : en te repérant, il appelle la horde
-    if (best && !z.target && z.kind.scream && z.screamCd <= 0) {
+    return v;
+  }
+
+  // Force avec laquelle le zombie z remarque le joueur p, à la distance d (0 = rien)
+  perceive(z, p, d) {
+    const T = CONFIG.TILE, g = this.game, pv = this.pvel[p.id];
+    if (d < 1.6 * T) return 1;                                   // tout près : il te sent
+    const moving = !!pv && Math.hypot(pv.vx, pv.vy) > 25;
+    const chasing = (z.target && z.target.id === p.id) || (z.memory && z.memory.id === p.id);
+    if (moving && d < 3.2 * T) return 0.8; // il t'entend marcher
+    const tile = g.world.getTile(Math.floor(p.x / T), Math.floor(p.y / T));
+    let range = (chasing ? ZOMBIE.loseRange : ZOMBIE.aggroRange) * T * (g.sightMul || 1);
+    if (REGIONS[g.regionId].night) range *= 0.8;
+    if (tile === TILE.FOREST) range *= chasing ? 0.8 : 0.6;     // caché dans la forêt
+    if (!chasing) {
+      if (!moving) range *= 0.7;                                 // immobile : plus dur à repérer
+      // cône de vision (~130°) ; sur les côtés et derrière il voit beaucoup moins loin
+      const dir = z.body.dir, dot = (dir.x * (p.x - z.x) + dir.y * (p.y - z.y)) / (d || 1);
+      if (dot < 0.42) range *= dot < -0.2 ? 0.25 : 0.45;
+    }
+    if (d > range) return 0;
+    return this.visibility(z.x, z.y, p.x, p.y);
+  }
+
+  // Un zombie vient de te repérer : il grogne, son groupe et ses voisins arrivent
+  onSpot(z, p) {
+    const T = CONFIG.TILE, g = this.game;
+    z.alertT = 1.6;
+    // Hurleur : il appelle la horde
+    if (z.kind.scream && z.screamCd <= 0) {
       z.screamCd = 25;
       const n = this.noise(z.x, z.y, z.kind.scream);
-      if (Math.hypot(this.game.player.x - z.x, this.game.player.y - z.y) < 14 * T) {
+      if (Math.hypot(g.player.x - z.x, g.player.y - z.y) < 14 * T) {
         Sound.play('zombie');
-        this.game.ui.toast(`😱 Un hurleur appelle la horde ! (${n} zombie${n > 1 ? 's' : ''})`, '#ff9c8c');
+        g.ui.toast(`😱 Un hurleur appelle la horde ! (${n} zombie${n > 1 ? 's' : ''})`, '#ff9c8c');
+      }
+    } else if ((this.spotSoundT || 0) <= 0 && Math.hypot(g.player.x - z.x, g.player.y - z.y) < 10 * T) {
+      this.spotSoundT = 2;
+      Sound.play('zombie');
+    }
+    const call = (m) => {
+      if (m === z || !m.alive || m.target || m.siege || m.id >= this.active) return;
+      m.noise = { x: p.x + (Math.random() - 0.5) * T, y: p.y + (Math.random() - 0.5) * T, t: ZOMBIE.investigateTime };
+    };
+    if (z.group) for (const m of z.group.members) call(m);
+    // ceux qui sont tout près l'entendent grogner
+    for (const m of this.zombies) if (m.alive && Math.hypot(m.x - z.x, m.y - z.y) < 5 * T) call(m);
+  }
+
+  // Touché (hôte) : il sait d'où vient le coup
+  onHurt(z, byId) {
+    if (!this.authority || !z.alive) return;
+    z.spot = 1;
+    const p = this.players().find((q) => q.id === byId);
+    if (p && !z.target) z.memory = { id: p.id, x: p.x, y: p.y, gx: p.x, gy: p.y, phase: 'go', t: 0 };
+  }
+
+  // Où viser pour attraper p : un peu devant lui (il anticipe), et chacun sur son côté (encerclement)
+  chasePoint(z, p, d) {
+    const T = CONFIG.TILE, v = this.pvel[p.id] || { vx: 0, vy: 0 };
+    const lead = Math.min(1, d / ZOMBIE.chaseSpeed) * 0.8;
+    let x = p.x + v.vx * lead, y = p.y + v.vy * lead;
+    if (z.slotA != null && z.type !== 'runner' && d > 1.6 * T && d < 10 * T) {
+      const R = Math.min(d * 0.55, 2.4 * T);
+      x += Math.cos(z.slotA) * R;
+      y += Math.sin(z.slotA) * R;
+    }
+    return { x, y };
+  }
+
+  // Chaque joueur poursuivi par plusieurs zombies : on répartit les angles d'approche autour de lui
+  updatePacks(players) {
+    const packs = new Map();
+    for (const z of this.zombies) {
+      z.slotA = null;
+      if (z.alive && z.target) {
+        if (!packs.has(z.target.id)) packs.set(z.target.id, []);
+        packs.get(z.target.id).push(z);
       }
     }
+    for (const [id, list] of packs) {
+      const p = players.find((q) => q.id === id);
+      if (!p || list.length < 2) continue;
+      let sx = 0, sy = 0;
+      for (const z of list) { z.pa = Math.atan2(z.y - p.y, z.x - p.x); sx += Math.cos(z.pa); sy += Math.sin(z.pa); }
+      const base = Math.atan2(sy, sx), n = list.length;
+      const rel = (a) => Math.atan2(Math.sin(a - base), Math.cos(a - base));
+      list.sort((a, b) => rel(a.pa) - rel(b.pa));
+      const spread = Math.min(Math.PI * 1.7, (n - 1) * 0.8);
+      list.forEach((z, i) => { z.slotA = base + (i / (n - 1) - 0.5) * spread; });
+    }
+  }
+
+  // Vitesse des joueurs (pour anticiper, et savoir s'ils marchent)
+  updatePlayerVel(players, dt) {
+    if (!this.pvel) this.pvel = {};
+    const k = Math.min(1, dt * 5);
+    for (const p of players) {
+      const o = this.pvel[p.id];
+      if (!o || dt <= 0) { this.pvel[p.id] = { x: p.x, y: p.y, vx: 0, vy: 0 }; continue; }
+      let vx = (p.x - o.x) / dt, vy = (p.y - o.y) / dt;
+      if (Math.hypot(vx, vy) > 600) vx = vy = 0;                  // téléportation (changement de région…)
+      o.vx += (vx - o.vx) * k; o.vy += (vy - o.vy) * k; o.x = p.x; o.y = p.y;
+    }
+  }
+
+  // ---------- Chemins ----------
+  // Le zombie peut-il aller en ligne droite de (x0, y0) à (x1, y1) ?
+  walkLine(z, x0, y0, x1, y1) {
+    const w = this.game.world, d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 8);
+    for (let i = 1; i <= n; i++) {
+      const f = i / n, r = z.body.rectAt(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f);
+      if (w.collidesRect(r.x, r.y, r.w, r.h)) return false;
+    }
+    return true;
+  }
+
+  // Coût d'une case pour marcher (0 = impossible). Barricades : possible mais cher (il tape dedans
+  // seulement si le détour est trop long).
+  tileCost(tx, ty, siege) {
+    const w = this.game.world, T = CONFIG.TILE;
+    if (!w.inBounds(tx, ty) || w.isSolidTile(tx, ty) || w.getObject(tx, ty)) return 0;
+    const cx = (tx + 0.5) * T, cy = (ty + 0.5) * T;
+    if (!siege && this.isSafe(cx, cy)) return 0;
+    for (const c of w.colliders) {
+      if (cx > c.x - 7 && cx < c.x + c.w + 7 && cy > c.y - 7 && cy < c.y + c.h + 7) return this.bashCols.has(c) ? 12 : 0;
+    }
+    return 1;
+  }
+
+  // A* sur les cases (8 directions), limité autour du trajet. Renvoie des points {x, y} ou null.
+  findPath(z, x0, y0, x1, y1, siege) {
+    const w = this.game.world, T = CONFIG.TILE, W = w.w, H = w.h, N = W * H;
+    let P = this.pf;
+    if (!P || P.N !== N) {
+      P = this.pf = { N, g: new Float32Array(N), from: new Int32Array(N), seen: new Uint32Array(N),
+        shut: new Uint32Array(N), cost: new Float32Array(N), cseen: new Uint32Array(N), stamp: 0, heap: [] };
+    }
+    const stamp = ++P.stamp;
+    // barricades et barils : il peut passer en tapant dedans (les murs des lieux, eux, sont infranchissables)
+    this.bashCols = new Set();
+    for (const b of this.game.builds.list.values()) {
+      const B = BUILD_TYPES[b.type];
+      if (b.col && B.solid && (B.repair || B.trap === 'boom')) this.bashCols.add(b.col);
+    }
+    const cost = (i) => {
+      if (P.cseen[i] !== stamp) { P.cseen[i] = stamp; P.cost[i] = this.tileCost(i % W, (i / W) | 0, siege); }
+      return P.cost[i];
+    };
+    const sx = Math.floor(x0 / T), sy = Math.floor(y0 / T);
+    let gx = Math.floor(x1 / T), gy = Math.floor(y1 / T);
+    if (!w.inBounds(sx, sy) || !w.inBounds(gx, gy)) return null;
+    // destination dans un mur : la case libre la plus proche
+    if (!cost(gy * W + gx)) {
+      let found = null;
+      for (let r = 1; r <= 4 && !found; r++) {
+        for (let dy = -r; dy <= r && !found; dy++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !w.inBounds(gx + dx, gy + dy)) continue;
+          if (cost((gy + dy) * W + gx + dx)) { found = [gx + dx, gy + dy]; break; }
+        }
+      }
+      if (!found) return null;
+      [gx, gy] = found;
+    }
+    const pad = 14, minX = Math.max(0, Math.min(sx, gx) - pad), maxX = Math.min(W - 1, Math.max(sx, gx) + pad);
+    const minY = Math.max(0, Math.min(sy, gy) - pad), maxY = Math.min(H - 1, Math.max(sy, gy) + pad);
+    const goal = gy * W + gx, start = sy * W + sx;
+    const h = (i) => { const dx = Math.abs(i % W - gx), dy = Math.abs(((i / W) | 0) - gy); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+    // tas binaire [f, i]
+    const heap = P.heap; heap.length = 0;
+    const push = (f, i) => { heap.push([f, i]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+    P.g[start] = 0; P.seen[start] = stamp; P.from[start] = -1;
+    push(h(start), start);
+    let budget = 2500, done = false;
+    while (heap.length && budget-- > 0) {
+      const [, i] = pop();
+      if (P.shut[i] === stamp) continue;
+      P.shut[i] = stamp;
+      if (i === goal) { done = true; break; }
+      const ix = i % W, iy = (i / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = ix + dx, ny = iy + dy;
+        if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+        const j = ny * W + nx, c = cost(j);
+        if (!c || P.shut[j] === stamp) continue;
+        if (dx && dy && (!cost(iy * W + nx) || !cost(ny * W + ix))) continue;   // pas de coin coupé
+        const ng = P.g[i] + c * (dx && dy ? 1.414 : 1);
+        if (P.seen[j] === stamp && ng >= P.g[j]) continue;
+        P.seen[j] = stamp; P.g[j] = ng; P.from[j] = i;
+        push(ng + h(j), j);
+      }
+    }
+    if (!done) return null;
+    const pts = [];
+    for (let i = goal; i !== start && i >= 0; i = P.from[i]) pts.push({ x: (i % W + 0.5) * T, y: (((i / W) | 0) + 0.5) * T });
+    pts.reverse();
+    // on garde seulement les virages utiles (ligne droite quand c'est possible)
+    const out = [];
+    let ax = x0, ay = y0;
+    for (let k = 0; k < pts.length; k++) {
+      const nxt = pts[k + 1];
+      if (nxt && this.walkLine(z, ax, ay, nxt.x, nxt.y)) continue;
+      out.push(pts[k]); ax = pts[k].x; ay = pts[k].y;
+    }
+    return out;
+  }
+
+  // Direction pour aller vers (gx, gy) : tout droit si c'est libre, sinon en suivant un chemin
+  steer(z, gx, gy, dt, siege) {
+    const T = CONFIG.TILE;
+    z.repathT = (z.repathT || 0) - dt;
+    const moved = z.pathGoal && Math.hypot(z.pathGoal.x - gx, z.pathGoal.y - gy) > 1.5 * T;
+    if (z.repathT <= 0 || moved || z.forcePath) {
+      if (!z.forcePath && this.walkLine(z, z.x, z.y, gx, gy)) {
+        z.path = null; z.repathT = 0.5 + Math.random() * 0.3;
+      } else if (this.pathBudget > 0) {
+        this.pathBudget--;
+        z.path = this.findPath(z, z.x, z.y, gx, gy, siege);
+        z.pi = 0;
+        z.repathT = (z.path ? 0.9 : 1.6) + Math.random() * 0.4;
+      } else z.repathT = 0.05;
+      z.pathGoal = { x: gx, y: gy };
+      z.forcePath = false;
+    }
+    let tx = gx, ty = gy;
+    if (z.path) {
+      while (z.pi < z.path.length && Math.hypot(z.path[z.pi].x - z.x, z.path[z.pi].y - z.y) < 0.45 * T) z.pi++;
+      if (z.pi >= z.path.length) z.path = null;
+      else { tx = z.path[z.pi].x; ty = z.path[z.pi].y; }
+    }
+    const dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy);
+    return d > 0.5 ? { x: dx / d, y: dy / d } : { x: 0, y: 0 };
+  }
+
+  // Un point libre au hasard autour de (x, y) (pour fouiller)
+  searchPoint(z, x, y, r) {
+    const T = CONFIG.TILE, w = this.game.world;
+    for (let k = 0; k < 12; k++) {
+      const a = Math.random() * Math.PI * 2, d = (0.8 + Math.random() * r) * T;
+      const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, rr = z.body.rectAt(px, py);
+      if (!w.collidesRect(rr.x, rr.y, rr.w, rr.h) && !this.isSafe(px, py)) return { x: px, y: py };
+    }
+    return { x, y };
+  }
+
+  think(z, dt, players) {
+    const T = CONFIG.TILE, g = this.game, w = g.world;
+    const night = REGIONS[g.regionId].night;
     if (z.screamCd > 0) z.screamCd -= dt;
-    // Un zombie du groupe te repère : les autres arrivent
-    if (best && !z.target && z.group) {
-      for (const m of z.group.members) {
-        if (m !== z && m.alive && !m.target) m.noise = { x: best.x, y: best.y, t: ZOMBIE.investigateTime };
+    if (z.alertT > 0) z.alertT -= dt;
+
+    // 1. Perception : qui il voit ou entend
+    let best = null, bestS = 0, bestD = 0, bestScore = 0;
+    for (const p of players) {
+      const d = Math.hypot(p.x - z.x, p.y - z.y);
+      const s = this.perceive(z, p, d);
+      if (s <= 0) continue;
+      const score = s * (z.target && z.target.id === p.id ? 3 : 1) / (1 + d / T * 0.15);   // garde sa cible
+      if (score > bestScore) { bestScore = score; best = p; bestS = s; bestD = d; }
+    }
+    // 2. Repérage : il lui faut un instant (plus long de loin, ou si tu es à moitié caché)
+    if (best && !z.target) {
+      const react = 0.2 + 0.9 * Math.min(1, bestD / (ZOMBIE.aggroRange * T));
+      z.spot = Math.min(1, (z.spot || 0) + dt / react * Math.min(1, bestS * 1.4));
+    } else if (!best) z.spot = Math.max(0, (z.spot || 0) - dt * 0.35);
+    const known = best && z.memory && z.memory.id === best.id;   // il te cherchait déjà : il te reconnaît tout de suite
+    if (best && (z.target || z.spot >= 1 || known)) {
+      if (!z.target) this.onSpot(z, best);
+      z.target = best;
+      z.spot = 1;
+      z.noise = null;
+      const v = this.pvel[best.id] || { vx: 0, vy: 0 };
+      // ce qu'il retient : où tu es, et où tu vas
+      z.memory = { id: best.id, x: best.x, y: best.y, gx: best.x + v.vx * 1.2, gy: best.y + v.vy * 1.2, phase: 'go', t: 0 };
+    } else if (z.target) {
+      z.target = null;                                           // perdu de vue : la mémoire prend le relais
+      const m = z.memory;
+      if (m) {
+        const r = z.body.rectAt(m.gx, m.gy);
+        if (w.collidesRect(r.x, r.y, r.w, r.h) || this.isSafe(m.gx, m.gy)) { m.gx = m.x; m.gy = m.y; }
       }
     }
-    z.target = best;
     // Neige : un zombie qui tombe sur des traces fraîches les suit
-    if (!best && !z.noise && !z.siege) {
+    if (!z.target && !z.memory && !z.noise && !z.siege) {
       z.trackT = (z.trackT || 0) - dt;
       if (z.trackT <= 0) {
         z.trackT = 0.5;
-        const tr = this.game.weather.trackTarget(z.x, z.y);
+        const tr = g.weather.trackTarget(z.x, z.y);
         if (tr) z.noise = { x: tr.x, y: tr.y, t: 6 };
       }
     }
 
-    let move = { x: 0, y: 0 }, speed = ZOMBIE.wanderSpeed;
-    if (best) {
+    // 3. Décision : où aller
+    const chaseSpd = ZOMBIE.chaseSpeed * (night ? z.kind.nightChase : z.kind.chase) * this.evolve.speed;
+    let move = { x: 0, y: 0 }, speed = ZOMBIE.wanderSpeed, goal = null, siege = false;
+    z.searching = false;
+    if (z.target) {
       if (bestD > 18) {
-        move = { x: (best.x - z.x) / bestD, y: (best.y - z.y) / bestD };
-        speed = ZOMBIE.chaseSpeed * (REGIONS[this.game.regionId].night ? z.kind.nightChase : z.kind.chase) * this.evolve.speed;
+        goal = this.chasePoint(z, z.target, bestD);
+        speed = chaseSpd;
+      } else z.body.lookAt(z.target.x, z.target.y);
+    } else if (best && z.spot > 0.12) {
+      // Il a cru voir quelque chose : il s'arrête et regarde
+      z.body.lookAt(best.x, best.y);
+      z.searching = true;
+    } else if (z.memory) {
+      const m = z.memory;
+      m.t += dt;
+      z.searching = true;
+      if (m.phase === 'go') {
+        goal = { x: m.gx, y: m.gy };
+        speed = chaseSpd * 0.85;
+        if (Math.hypot(m.gx - z.x, m.gy - z.y) < 0.8 * T || m.t > 9) { m.phase = 'search'; m.t = 0; m.pt = null; }
       } else {
-        z.body.lookAt(best.x, best.y);
+        // Fouille : quelques points autour de l'endroit où il t'a perdu
+        m.ptT = (m.ptT || 0) - dt;
+        if (!m.pt || m.ptT <= 0 || Math.hypot(m.pt.x - z.x, m.pt.y - z.y) < 0.6 * T) {
+          m.pt = this.searchPoint(z, m.gx, m.gy, 3);
+          m.ptT = 2.5 + Math.random() * 1.5;
+        }
+        goal = m.pt;
+        speed = ZOMBIE.investigateSpeed;
+        if (m.t > (m.len || 10)) z.memory = null;
       }
     } else if (z.siege) {
-      // Assaut : droit sur la base
-      const b = this.game.base, dx = b.x - z.x, dy = b.y - z.y, d = Math.hypot(dx, dy);
-      if (d > T * 1.5) { move = { x: dx / d, y: dy / d }; speed = ZOMBIE.siege.speed * this.evolve.speed; }
+      // Assaut : vers la base (en contournant ce qui gêne)
+      const b = g.base;
+      if (Math.hypot(b.x - z.x, b.y - z.y) > T * 1.5) { goal = { x: b.x, y: b.y }; speed = ZOMBIE.siege.speed * this.evolve.speed; siege = true; }
     } else if (z.noise) {
-      // Va voir d'où vient le bruit
+      // Va voir d'où vient le bruit, puis fouille un peu
       z.noise.t -= dt;
-      const dx = z.noise.x - z.x, dy = z.noise.y - z.y, d = Math.hypot(dx, dy);
-      if (d < T || z.noise.t <= 0) z.noise = null;
-      else { move = { x: dx / d, y: dy / d }; speed = ZOMBIE.investigateSpeed; }
+      z.searching = true;
+      const d = Math.hypot(z.noise.x - z.x, z.noise.y - z.y);
+      if (d < T) {
+        z.memory = { id: null, x: z.noise.x, y: z.noise.y, gx: z.noise.x, gy: z.noise.y, phase: 'search', t: 0, len: 5 };
+        z.noise = null;
+      } else if (z.noise.t <= 0) z.noise = null;
+      else { goal = { x: z.noise.x, y: z.noise.y }; speed = ZOMBIE.investigateSpeed; }
     } else if (z.migrate) {
       // Horde migratoire : vers le leurre s'il y en a un, sinon vers l'autre bord
-      const m = z.migrate, goal = m.lure || m.dest;
-      const gx = goal.x + z.migOff.x, gy = goal.y + z.migOff.y, dx = gx - z.x, dy = gy - z.y, d = Math.hypot(dx, dy);
+      const m = z.migrate, goalM = m.lure || m.dest;
+      const gx = goalM.x + z.migOff.x, gy = goalM.y + z.migOff.y, dx = gx - z.x, dy = gy - z.y, d = Math.hypot(dx, dy);
       if (d > T * 0.8) { move = { x: dx / d, y: dy / d }; speed = ZOMBIE.migration.speed * this.evolve.speed; }
     } else if (z.home) {
       // Gardien : reste autour de son lieu
@@ -568,30 +925,73 @@ class Horde {
       }
       move = z.wanderDir;
     }
+    if (goal) {
+      move = z.sideT > 0 ? z.sideDir : this.steer(z, goal.x, goal.y, dt, siege);
+      // Ils ne s'empilent pas : chacun garde un peu de place autour de lui
+      if (z.target) {
+        let px = 0, py = 0;
+        for (const o of this.zombies) {
+          if (o === z || !o.alive) continue;
+          const dx = z.x - o.x, dy = z.y - o.y, d2 = dx * dx + dy * dy;
+          if (d2 > 0 && d2 < (0.7 * T) ** 2) { const d = Math.sqrt(d2); px += dx / d * (1 - d / (0.7 * T)); py += dy / d * (1 - d / (0.7 * T)); }
+        }
+        if (px || py) {
+          const mx = move.x + px * 0.8, my = move.y + py * 0.8, l = Math.hypot(mx, my);
+          if (l > 0.01) move = { x: mx / l, y: my / l };
+        }
+      }
+    } else { z.path = null; }
+    if (z.sideT > 0) z.sideT -= dt;
 
     if (z.slowT > 0) { z.slowT -= dt; speed *= 0.4; }   // fosse à pieux
     const px = z.x, py = z.y;
-    z.body.update(dt, move, w, speed / CONFIG.PLAYER_SPEED);
+    const r0 = z.body.rectAt(px, py);
+    if ((move.x || move.y) && w.collidesRect(r0.x, r0.y, r0.w, r0.h)) {
+      // coincé dans un obstacle (objet apparu sur lui…) : il s'en dégage
+      z.body.update(dt, { x: 0, y: 0 }, w);
+      z.body.moving = true; z.body.walkT += dt; z.body.dir = { x: move.x, y: move.y };
+      z.body.x += move.x * speed * dt; z.body.y += move.y * speed * dt;
+    } else z.body.update(dt, move, w, speed / CONFIG.PLAYER_SPEED);
+    const stuck = (move.x || move.y) && Math.hypot(z.x - px, z.y - py) < speed * dt * 0.35;
     // Bloqué par une barricade (ou un baril) : il tape dessus
     if (z.buildCd > 0) z.buildCd -= dt;
-    if ((best || z.noise || z.siege) && (move.x || move.y) && !(z.buildCd > 0)
-        && Math.hypot(z.x - px, z.y - py) < speed * dt * 0.35) {
-      const b = this.game.builds.blockerNear(z.x, z.y, T * 0.9);
+    let bashing = false;
+    if ((z.target || z.noise || z.siege || z.memory) && stuck) {
+      const b = g.builds.blockerNear(z.x, z.y, T * 0.9);
       if (b) {
-        z.buildCd = ZOMBIE.attackCooldown;
-        z.attackT = 0.3;
-        z.body.lookAt(b.x, b.y);
-        this.game.builds.damage(b, BUILD.zombieHit * this.evolve.hp);
+        bashing = true;
+        if (!(z.buildCd > 0)) {
+          z.buildCd = ZOMBIE.attackCooldown;
+          z.attackT = 0.3;
+          z.body.lookAt(b.x, b.y);
+          g.builds.damage(b, BUILD.zombieHit * this.evolve.hp);
+        }
       }
     }
+    // Coincé contre autre chose : il cherche un chemin, et sinon il fait un pas de côté
+    if (goal && stuck && !bashing) {
+      z.stuckT = (z.stuckT || 0) + dt;
+      if (z.stuckT > 0.5) {
+        z.stuckT = 0;
+        if (!z.path) z.forcePath = true;
+        else {
+          z.sideT = 0.5;
+          const s = Math.random() < 0.5 ? 1 : -1;
+          z.sideDir = { x: -move.y * s, y: move.x * s };
+          z.path = null;
+        }
+      }
+    } else z.stuckT = 0;
     if (!z.siege && this.isSafe(z.x, z.y) && !this.isSafe(px, py)) {   // ne rentre pas dans les zones sûres (sauf assaut)
       z.body.x = px; z.body.y = py;
       z.wanderT = 0;
     }
-    if (!best && (z.x === px && z.y === py) && (move.x || move.y)) {   // bloqué : autre direction
+    if (!goal && (z.x === px && z.y === py) && (move.x || move.y)) {   // bloqué : autre direction
       z.wanderT = 0;
       if (z.group) z.group.wanderT = 0;
     }
+    // Ce qu'on affiche au-dessus de sa tête (envoyé aux invités) : 2 = « ! », 1 = « ? »
+    z.icon = z.alertT > 0 ? 2 : z.searching ? 1 : 0;
   }
 
   // Horde migratoire (hôte ou solo)
@@ -687,7 +1087,7 @@ class Horde {
     const n = Math.min(S.max, S.base + S.perDay * day), b = g.base;
     const list = this.zombies.filter((z) => z.alive && z.id < this.active && !z.target && !z.siege)
       .sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y)).slice(0, n);
-    for (const z of list) { z.siege = true; z.noise = null; }
+    for (const z of list) { z.siege = true; z.noise = null; z.memory = null; }
     if (!list.length) return;
     this.siegeOn = true;
     Sound.play('zombie');
@@ -705,6 +1105,7 @@ class Horde {
       if (Math.hypot(z.x - x, z.y - y) > r) continue;
       // un peu d'imprécision : ils viennent « par là »
       z.noise = { x: x + (Math.random() - 0.5) * 2 * T, y: y + (Math.random() - 0.5) * 2 * T, t: ZOMBIE.investigateTime };
+      z.memory = null;
       n++;
     }
     return n;
@@ -776,6 +1177,12 @@ class Horde {
       this.updateMigration(g, dt);
     }
     const players = this.authority ? this.players() : null;
+    if (players) {
+      this.pathBudget = 4;                       // calculs de chemin par image (pour garder les FPS)
+      if (this.spotSoundT > 0) this.spotSoundT -= dt;
+      this.updatePlayerVel(players, dt);
+      this.updatePacks(players);
+    }
     const k = 1 - Math.exp(-12 * dt);
 
     const active = this.active;
@@ -846,14 +1253,14 @@ class Horde {
     const r = (v) => Math.round(v);
     return this.zombies.filter((z) => z.alive).map((z) => [
       z.id, r(z.x), r(z.y), Math.round(z.body.dir.x * 10) / 10, Math.round(z.body.dir.y * 10) / 10,
-      z.body.moving ? 1 : 0,
+      z.body.moving ? 1 : 0, z.icon || 0,
     ]);
   }
 
   // Invité : applique les positions de l'hôte
   applySnapshot(list) {
     const seen = new Set();
-    for (const [id, x, y, dx, dy, moving] of list) {
+    for (const [id, x, y, dx, dy, moving, icon] of list) {
       const z = this.zombies[id];
       if (!z) continue;
       seen.add(id);
@@ -861,6 +1268,7 @@ class Horde {
       if (!z.alive) z.spawn(x, y);
       z.tx = x; z.ty = y;
       z.body.moving = !!moving;
+      z.icon = icon || 0;
       if (dx || dy) z.body.dir = { x: dx, y: dy };
     }
     for (const z of this.zombies) if (z.alive && !seen.has(z.id)) z.hide();

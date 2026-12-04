@@ -1176,6 +1176,7 @@ class Game {
     const extra = { g: gun ? 1 : 0, w: weaponId };
     let msg;
     if (z.hp > 0) {
+      this.horde.onHurt(z, by);
       msg = { t: 'zhurt', id, hp: z.hp, by, ...extra };
     } else {
       const d = ZOMBIE.drop, amount = randInt(d.min, d.max);
