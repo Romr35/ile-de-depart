@@ -226,7 +226,8 @@ def _masks_light(ob, J):
 
 def _masks(ob, J):
     """zmask1 = (plaies, sang de la bouche, orbites, lèvres/ongles)
-       zmask2 = (sang sur le tissu, crasse, cuir chevelu, globe oculaire)"""
+       zmask2 = (sang sur le tissu, crasse, cuir chevelu, globe oculaire)
+       zmask3 = (lividités, coulures de sang sous les plaies, ventre verdâtre, mains et pieds nécrosés)"""
     me = ob.data
     rnd = random.Random(7)
     lips = _group_values(ob, 'm_lips')
@@ -257,7 +258,13 @@ def _masks(ob, J):
         spots.append((near.co.copy(), sizes[k] * rnd.uniform(0.85, 1.2)))
     c1 = me.color_attributes.new('zmask1', 'FLOAT_COLOR', 'POINT')
     c2 = me.color_attributes.new('zmask2', 'FLOAT_COLOR', 'POINT')
+    c3 = me.color_attributes.new('zmask3', 'FLOAT_COLOR', 'POINT')
     neck_z = J['neck01'][0].z
+    W = _weights_of(ob)
+    wrist_z = J['wrist.L'][0].z
+    ankle_z = J['foot.L'][0].z
+    # Ventre : la décomposition commence en bas à droite de l'abdomen (côté -X)
+    gut = Vector((-0.05, 0.0, J['spine04'][0].z + 0.01))
     for v in verts:
         p, n = v.co, v.normal
         w = 0.0
@@ -276,6 +283,24 @@ def _masks(ob, J):
         cb = max(cb, b * 0.9 if p.z < neck_z else 0)
         e = max((_smooth(0.06, 0.015, (p - q).length) for q in eyes), default=0.0)
         dirt = _smooth(0.45, 0.05, p.z) + 0.35 * _smooth(0.0, 0.2, noise.noise(p * 6))
+        # Lividités : le sang tombe dans le bas des jambes (et un peu dans le dos)
+        livor = _smooth(0.42, 0.12, p.z) * 0.9 + (0.25 if n.y > 0.5 and p.z < neck_z else 0.0)
+        # Coulures sous les plaies : du bruit qui ne dépend pas de la hauteur = traînées verticales
+        drip = 0.0
+        for c, r in spots:
+            dz = c.z - p.z
+            if -r * 0.3 < dz < r * 5 and (Vector((p.x, p.y, 0)) - Vector((c.x, c.y, 0))).length < r * 0.9:
+                lines = _smooth(0.05, 0.35, noise.noise(Vector((p.x * 140, p.y * 140, 0.5))))
+                drip = max(drip, lines * (1 - max(0.0, dz) / (r * 5)) ** 0.8)
+        # Ventre verdâtre (devant)
+        g = (p - Vector((gut.x, p.y, gut.z))).length
+        abdo = _smooth(0.16, 0.04, g) * (1.0 if n.y < -0.2 else 0.0)
+        # Mains et pieds nécrosés (plus foncés vers le bout des doigts)
+        wv = W[v.index]
+        arm = wv.get('armL', 0) + wv.get('armR', 0)
+        hands = _smooth(wrist_z + 0.01, wrist_z - 0.11, p.z) if arm > 0.5 else 0.0
+        hands = max(hands, _smooth(ankle_z + 0.03, ankle_z - 0.05, p.z) * 0.7)
+        c3.data[v.index].color = (min(1.0, livor), drip, abdo, hands)
         c1.data[v.index].color = (w, b, e, max(lips[v.index], nails[v.index]))
         c2.data[v.index].color = (cb, min(1.0, dirt), scalp[v.index], eyeb[v.index])
 
@@ -283,15 +308,15 @@ def _masks(ob, J):
 # ------------------------------------------------------------
 #  4. Peinture (Cycles, cuisson de la couleur dans la carte UV)
 # ------------------------------------------------------------
-def _nodes(kind, img):
-    m = bpy.data.materials.new('bake_' + kind)
+def _nodes(kind, img, mode='color'):
+    """mode : color (cuisson EMIT), normal (relief) ou rough (brillance)."""
+    m = bpy.data.materials.new('bake_' + kind + '_' + mode)
     nt = m.node_tree
     nt.nodes.clear()
     N = lambda t: nt.nodes.new(t)
     L = nt.links.new
     out = N('ShaderNodeOutputMaterial')
     em = N('ShaderNodeEmission')
-    L(em.outputs[0], out.inputs['Surface'])
     tex = N('ShaderNodeTexImage')
     tex.image = img
     nt.nodes.active = tex
@@ -393,14 +418,75 @@ def _nodes(kind, img):
         flesh = ramp(noise_fac(80, 3), [(0.4, (0, 0, 0, 1)), (0.6, (1, 1, 1, 1))])
         wc = mix(wc, col('#8a3a30'), math_('MULTIPLY', flesh, 0.35))
         base = mix(base, wc, ramp(wound, [(0.08, (0, 0, 0, 1)), (0.25, (1, 1, 1, 1))]))
+        livor, drips, abdo, necro = attr('zmask3')
+        # Grain de peau et pores
+        pores = noise_fac(420, 2, 0.5)
+        base = mix(base, col('#6f7360'), math_('MULTIPLY', ramp(pores, [(0.45, (0, 0, 0, 1)), (0.62, (1, 1, 1, 1))]), 0.12))
+        # Ventre verdâtre, lividités violacées, mains et pieds nécrosés
+        blot = ramp(noise_fac(7, 4, 0.6), [(0.3, (0, 0, 0, 1)), (0.62, (1, 1, 1, 1))])
+        base = mix(base, col('#55663c'), math_('MULTIPLY', math_('MULTIPLY', abdo, blot), 0.75))
+        base = mix(base, col('#563649'), math_('MULTIPLY', math_('MULTIPLY', livor, blot), 0.8))
+        base = mix(base, col('#3f3644'), math_('MULTIPLY', necro, 0.65))
+        # Peau qui pèle : chair rosée à vif, bord blanchâtre
+        pn = noise_fac(11, 5, 0.65, 0.3)
+        peel = ramp(pn, [(0.69, (0, 0, 0, 1)), (0.7, (1, 1, 1, 1))])
+        peel_edge = math_('SUBTRACT', ramp(pn, [(0.665, (0, 0, 0, 1)), (0.675, (1, 1, 1, 1))]), peel)
+        base = mix(base, ramp(noise_fac(60, 3), [(0.35, col('#8f5a50')), (0.65, col('#b07a6a'))]), math_('MULTIPLY', peel, 0.85))
+        base = mix(base, col('#d9d3c0'), math_('MULTIPLY', math_('MAXIMUM', peel_edge, 0.0), 0.6))
+        # Griffures (traits fins rouge sombre, par endroits)
+        wv = N('ShaderNodeTexWave')
+        wv.wave_type = 'BANDS'
+        wv.bands_direction = 'DIAGONAL'
+        wv.inputs['Scale'].default_value = 14
+        wv.inputs['Distortion'].default_value = 3
+        wv.inputs['Detail'].default_value = 2
+        L(co, wv.inputs['Vector'])
+        lines = ramp(wv.outputs['Fac'], [(0.0, (1, 1, 1, 1)), (0.035, (0, 0, 0, 1))])
+        where = ramp(noise_fac(3.2, 2), [(0.66, (0, 0, 0, 1)), (0.7, (1, 1, 1, 1))])
+        scratch = math_('MULTIPLY', lines, where)
+        base = mix(base, col('#5a1512'), math_('MULTIPLY', scratch, 0.85))
+        # Coulures de sang séché sous les plaies
+        base = mix(base, ramp(noise_fac(30, 3), [(0.3, col('#5a0b09')), (0.7, col('#260403'))]), drips)
         # Yeux laiteux
         base = mix(base, col('#c8c6ae'), eyeball)
+        # Relief : pores, rides, veines en relief, plaies creusées, bords de peau qui pèle, griffures
+        h = math_('MULTIPLY', pores, 0.035)
+        h = math_('ADD', h, math_('MULTIPLY', noise_fac(55, 6, 0.6), 0.05))
+        h = math_('ADD', h, math_('MULTIPLY', math_('MULTIPLY', veins, zone), 0.10))
+        h = math_('SUBTRACT', h, math_('MULTIPLY', ramp(wound, [(0.1, (0, 0, 0, 1)), (0.6, (1, 1, 1, 1))]), 0.35))
+        h = math_('ADD', h, math_('MULTIPLY', math_('MAXIMUM', peel_edge, 0.0), 0.08))
+        h = math_('SUBTRACT', h, math_('MULTIPLY', peel, 0.04))
+        height = math_('SUBTRACT', h, math_('MULTIPLY', scratch, 0.08))
+        # Brillance : peau sèche mate, sang et plaies humides, lèvres
+        r = math_('ADD', 0.66, math_('MULTIPLY', dirt, 0.18))
+        r = math_('SUBTRACT', r, math_('MULTIPLY', math_('MAXIMUM', bm, drips), 0.32))
+        r = math_('SUBTRACT', r, math_('MULTIPLY', ramp(wound, [(0.1, (0, 0, 0, 1)), (0.5, (1, 1, 1, 1))]), 0.42))
+        r = math_('SUBTRACT', r, math_('MULTIPLY', lipnail, 0.2))
+        rough = math_('ADD', r, math_('MULTIPLY', math_('SUBTRACT', noise_fac(20, 3), 0.5), 0.12))
     else:
         cblood, dirt, _, _ = attr('zmask2')
         # Tissu clair (teinté en jeu) : trame fine + plis plus sombres
-        weave = ramp(noise_fac(260, 2, 0.4), [(0.35, col('#bdb9b0')), (0.65, col('#e2ded5'))])
-        folds = ramp(noise_fac(5, 3, 0.5, 0.6), [(0.35, col('#8f8b84')), (0.65, (1, 1, 1, 1))])
+        wn = noise_fac(260, 2, 0.4)
+        weave = ramp(wn, [(0.35, col('#bdb9b0')), (0.65, col('#e2ded5'))])
+        fn = noise_fac(5, 3, 0.5, 0.6)
+        folds = ramp(fn, [(0.35, col('#8f8b84')), (0.65, (1, 1, 1, 1))])
         base = mix(weave, folds, 1.0, 'MULTIPLY')
+        # Trame croisée (fils) en UV
+        uvw = N('ShaderNodeTexCoord').outputs['UV']
+        threads = []
+        for d in ('X', 'Y'):
+            t = N('ShaderNodeTexWave')
+            t.wave_type = 'BANDS'
+            t.bands_direction = d
+            t.inputs['Scale'].default_value = 420
+            L(uvw, t.inputs['Vector'])
+            threads.append(t.outputs['Fac'])
+        thread = math_('MULTIPLY', math_('ADD', threads[0], threads[1]), 0.5)
+        base = mix(base, col('#a9a59c'), math_('MULTIPLY', thread, 0.12))
+        # Usure : le haut (épaules) délavé par le soleil
+        nz = N('ShaderNodeSeparateXYZ')
+        L(N('ShaderNodeTexCoord').outputs['Normal'], nz.inputs[0])
+        base = mix(base, col('#f2efe8'), math_('MULTIPLY', ramp(nz.outputs[2], [(0.4, (0, 0, 0, 1)), (0.9, (1, 1, 1, 1))]), 0.22))
         if kind == 'camo':        # camouflage forêt (soldat)
             pat = ramp(noise_fac(5, 2, 0.5, 0.3), [(0.42, col('#6b6a4c')), (0.43, col('#4a5233'))])
             pat = mix(pat, col('#3d3326'), ramp(noise_fac(6.5, 2, 0.5, 0.3), [(0.55, (0, 0, 0, 1)), (0.56, (1, 1, 1, 1))]))
@@ -431,19 +517,36 @@ def _nodes(kind, img):
         bn = ramp(noise_fac(22, 5, 0.6), [(0.3, (0.2, 0.2, 0.2, 1)), (0.6, (1, 1, 1, 1))])
         bmask = ramp(math_('MULTIPLY', cblood, bn), [(0.2, (0, 0, 0, 1)), (0.4, (1, 1, 1, 1))])
         base = mix(base, ramp(noise_fac(40, 3), [(0.3, col('#6a1410')), (0.7, col('#3a0807'))]), bmask)
-    L(base, em.inputs['Color'])
+        # Relief : fils, plis, froissures ; brillance : sang séché un peu luisant
+        h = math_('MULTIPLY', thread, 0.02)
+        h = math_('ADD', h, math_('MULTIPLY', wn, 0.01))
+        h = math_('ADD', h, math_('MULTIPLY', fn, 0.35))
+        height = math_('ADD', h, math_('MULTIPLY', noise_fac(24, 5, 0.6, 0.4), 0.12))
+        rough = math_('SUBTRACT', 0.93, math_('MULTIPLY', bmask, 0.35))
+    if mode == 'color':
+        L(base, em.inputs['Color'])
+        L(em.outputs[0], out.inputs['Surface'])
+    else:
+        bsdf = N('ShaderNodeBsdfPrincipled')
+        L(bsdf.outputs[0], out.inputs['Surface'])
+        if mode == 'normal':
+            bump = N('ShaderNodeBump')
+            bump.inputs['Strength'].default_value = 1.0
+            bump.inputs['Distance'].default_value = 0.005 if kind == 'skin' else 0.008
+            L(height, bump.inputs['Height'])
+            L(bump.outputs['Normal'], bsdf.inputs['Normal'])
+        else:
+            L(rough, bsdf.inputs['Roughness'])
     return m
 
 
-def _bake(ob, kind, name, size):
-    img = bpy.data.images.new(name, size, size, alpha=False)
-    mat = _nodes(kind, img)
+def _bake_mesh(ob):
+    """Copie du corps pour la cuisson, sans les yeux ni la bouche (leur UV recouvre d'autres zones)."""
     tmp = ob.copy()
     tmp.data = ob.data.copy()
     tmp.modifiers.clear()
     bpy.context.scene.collection.objects.link(tmp)
     me = tmp.data
-    # Pas les globes oculaires (leur UV recouvre d'autres zones)
     bm = bmesh.new()
     bm.from_mesh(me)
     eyeb = _group_values(tmp, 'm_eyeball')
@@ -452,6 +555,11 @@ def _bake(ob, kind, name, size):
     bmesh.ops.delete(bm, geom=[bm.verts[i] for i, w in enumerate(eyeb) if w > 0.5 or teeth[i] > 0.2], context='VERTS')
     bm.to_mesh(me)
     bm.free()
+    return tmp
+
+
+def _run_bake(tmp, mat, img, kind, samples=1):
+    me = tmp.data
     me.materials.clear()
     me.materials.append(mat)
     for p in me.polygons:
@@ -459,21 +567,98 @@ def _bake(ob, kind, name, size):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
-    sc.cycles.samples = 1
+    sc.cycles.samples = samples
     sc.render.bake.margin = 12
+    sc.render.bake.normal_space = 'TANGENT'
     bpy.context.view_layer.update()
     for o in bpy.context.view_layer.objects:
         o.select_set(o is tmp)
     bpy.context.view_layer.objects.active = tmp
     with bpy.context.temp_override(object=tmp, active_object=tmp, selected_objects=[tmp],
                                    selected_editable_objects=[tmp]):
-        bpy.ops.object.bake(type='EMIT', margin=12, use_clear=True)
+        bpy.ops.object.bake(type=kind, margin=12, use_clear=True)
+
+
+def _pixels(img):
+    import numpy as np
+    a = np.empty(len(img.pixels), dtype=np.float32)
+    img.pixels.foreach_get(a)
+    return a.reshape(img.size[1], img.size[0], 4)
+
+
+def _save(img, name):
     img.filepath_raw = os.path.join(kit.TEX_DIR, name + '.png')
     img.file_format = 'PNG'
     img.save()
-    bpy.data.objects.remove(tmp, do_unlink=True)
     bpy.data.images.remove(img)
-    bpy.data.materials.remove(mat)
+
+
+def _new_image(name, size, data=False):
+    img = bpy.data.images.new(name, size, size, alpha=False)
+    if data:
+        img.colorspace_settings.name = 'Non-Color'
+    return img
+
+
+def _bake_all(ob):
+    """Toutes les textures des zombies réalistes : couleur (avec l'ombre des creux),
+    relief (normal map) et brillance (roughness) pour la peau et pour le tissu."""
+    import numpy as np
+    tmp = _bake_mesh(ob)
+    # Seule la copie compte : le reste (dont le corps d'origine, au même endroit) ne fait pas d'ombre
+    hidden = [o for o in bpy.context.scene.objects if o is not tmp and not o.hide_render]
+    for o in hidden:
+        o.hide_render = True
+    sc = bpy.context.scene
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new('monde')
+    sc.world.light_settings.distance = 0.09
+    # Occlusion ambiante (aisselles, entre les doigts, orbites…)
+    ao_img = _new_image('zr_ao', SKIN_SIZE, data=True)
+    plain = bpy.data.materials.new('bake_ao')
+    t = plain.node_tree.nodes.new('ShaderNodeTexImage')
+    t.image = ao_img
+    plain.node_tree.nodes.active = t
+    _run_bake(tmp, plain, ao_img, 'AO', samples=48)
+    ao = _pixels(ao_img)[:, :, 0].copy()
+    if os.environ.get('ZR_DEBUG_AO'):
+        ao_img.filepath_raw = os.environ['ZR_DEBUG_AO']
+        ao_img.file_format = 'PNG'
+        ao_img.save()
+    bpy.data.images.remove(ao_img)
+    bpy.data.materials.remove(plain)
+
+    def ao_at(size):
+        a = ao
+        while a.shape[0] > size:
+            a = (a[0::2, 0::2] + a[1::2, 0::2] + a[0::2, 1::2] + a[1::2, 1::2]) * 0.25
+        return a
+
+    jobs = [('skin', SKIN_TEX, SKIN_SIZE, True), ('cloth', CLOTH_TEX, CLOTH_SIZE, True)]
+    jobs += [(n[3:], n, CLOTH_SIZE, False) for n in EXTRA_TEX]
+    for kind, name, size, maps in jobs:
+        img = _new_image(name, size)
+        mat = _nodes(kind, img, 'color')
+        _run_bake(tmp, mat, img, 'EMIT')
+        px = _pixels(img)
+        a = ao_at(size)
+        shade = 0.42 + 0.58 * np.clip(a, 0, 1) ** 1.3
+        px[:, :, :3] *= shade[:, :, None]
+        img.pixels.foreach_set(px.ravel())
+        img.update()
+        _save(img, name)
+        bpy.data.materials.remove(mat)
+        if not maps:
+            continue
+        for mode, suffix, typ in (('normal', '_n', 'NORMAL'), ('rough', '_r', 'ROUGHNESS')):
+            img = _new_image(name + suffix, size, data=True)
+            mat = _nodes(kind, img, mode)
+            _run_bake(tmp, mat, img, typ, samples=4 if typ == 'NORMAL' else 1)
+            _save(img, name + suffix)
+            bpy.data.materials.remove(mat)
+    bpy.data.objects.remove(tmp, do_unlink=True)
+    for o in hidden:
+        o.hide_render = False
 
 
 # ------------------------------------------------------------
@@ -734,13 +919,11 @@ def build(name, variant):
     _clean_and_weigh(ob, bone_names, mouth=v.get('jaw', 0) > 0)
     J = _normalize(ob, joints, v['height'])
     ob.data.update()
-    have = all(os.path.exists(os.path.join(kit.TEX_DIR, t + '.png')) for t in (SKIN_TEX, CLOTH_TEX) + EXTRA_TEX)
+    have = all(os.path.exists(os.path.join(kit.TEX_DIR, t + '.png'))
+               for t in (SKIN_TEX, CLOTH_TEX, SKIN_TEX + '_n', CLOTH_TEX + '_n') + EXTRA_TEX)
     if not _baked and (v.get('jaw', 0) == 0 or not have):   # masques + peinture sur le maillage complet
         _masks(ob, J)
-        _bake(ob, 'skin', SKIN_TEX, SKIN_SIZE)
-        _bake(ob, 'cloth', CLOTH_TEX, CLOTH_SIZE)
-        for t in EXTRA_TEX:
-            _bake(ob, t[3:], t, CLOTH_SIZE)
+        _bake_all(ob)
         _baked = True
     for a in list(ob.data.color_attributes):
         ob.data.color_attributes.remove(a)

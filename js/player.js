@@ -377,7 +377,8 @@ const ZOMBIE_LOOKS = {
     lumberjack: ['zombie_lumberjack'],
   },
   skin: ['#c9cfc0', '#b9b2a6', '#aebc9e', '#d2c4b2', '#9fae98'],
-  cloth: ['#4a4f5a', '#5a4a3a', '#3e4a3a', '#6a5a4a', '#5a3a3a', '#7a7468'],
+  // Hauts : jamais beige ou brun (sous la lumière du soir, on croirait la peau)
+  cloth: ['#3d4f6b', '#4a4f5a', '#3e4a3a', '#5a2f2f', '#2f3f4f', '#6b6440', '#2b2b30', '#58606b'],
   cloth2: ['#3a3a44', '#2e2a26', '#45403a', '#3a3328'],
 };
 

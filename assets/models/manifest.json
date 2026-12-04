@@ -432,29 +432,37 @@
   "zr_zskin": {
    "tex": "zr_skin",
    "color": "#ffffff",
-   "rough": 0.72,
+   "rough": 1.0,
    "atlas": true,
-   "tint": true
+   "tint": true,
+   "normal": "zr_skin_n",
+   "rtex": "zr_skin_r"
   },
   "zr_cloth": {
    "tex": "zr_cloth",
    "color": "#4a4f5a",
-   "rough": 0.95,
+   "rough": 1.0,
    "atlas": true,
-   "tint": true
+   "tint": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_cloth2": {
    "tex": "zr_cloth",
    "color": "#3a3a44",
-   "rough": 0.95,
+   "rough": 1.0,
    "atlas": true,
-   "tint": true
+   "tint": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_shoe": {
    "tex": "zr_cloth",
    "color": "#3a3029",
-   "rough": 0.75,
-   "atlas": true
+   "rough": 0.8,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_eye": {
    "color": "#d6d2b8",
@@ -472,39 +480,51 @@
   "zr_white": {
    "tex": "zr_cloth",
    "color": "#e6e3da",
-   "rough": 0.9,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_navy": {
    "tex": "zr_cloth",
    "color": "#2b3550",
-   "rough": 0.9,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_sky": {
    "tex": "zr_cloth",
    "color": "#9db3d0",
-   "rough": 0.9,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_jeans": {
    "tex": "zr_cloth",
    "color": "#4a5f85",
-   "rough": 0.95,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_check": {
    "tex": "zr_cloth",
    "color": "#6d6d6d",
-   "rough": 0.9,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_hivis": {
    "tex": "zr_cloth",
    "color": "#ff7a1a",
-   "rough": 0.7,
+   "rough": 0.75,
    "atlas": true,
-   "glow": "#3a1400"
+   "glow": "#3a1400",
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_reflect": {
    "color": "#d9dbd6",
@@ -514,26 +534,34 @@
   "zr_black": {
    "tex": "zr_cloth",
    "color": "#2a2b2e",
-   "rough": 0.6,
-   "atlas": true
+   "rough": 0.62,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_olive": {
    "tex": "zr_cloth",
    "color": "#5d6644",
-   "rough": 0.8,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_camo": {
    "tex": "zr_camo",
    "color": "#ffffff",
-   "rough": 0.9,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_plaid": {
    "tex": "zr_plaid",
    "color": "#ffffff",
-   "rough": 0.95,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_yellow": {
    "color": "#e0b81c",
@@ -542,20 +570,26 @@
   "zr_beanie": {
    "tex": "zr_cloth",
    "color": "#3d4a36",
-   "rough": 0.95,
-   "atlas": true
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_leather": {
    "tex": "zr_cloth",
    "color": "#5a3c26",
-   "rough": 0.6,
-   "atlas": true
+   "rough": 0.62,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "zr_boot": {
    "tex": "zr_cloth",
    "color": "#2b2621",
-   "rough": 0.6,
-   "atlas": true
+   "rough": 0.62,
+   "atlas": true,
+   "normal": "zr_cloth_n",
+   "rtex": "zr_cloth_r"
   },
   "fur": {
    "tex": "fur",

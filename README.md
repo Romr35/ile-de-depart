@@ -59,7 +59,9 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
   buste et tête : course, repos qui respire, coup de hache et visée animés en douceur), survivants,
   zombies réalistes (17 modèles faits depuis un humain MPFB de `blender/sources/humain_mpfb.blend`
   par `blender/zombie_mpfb.py` : dos voûté, yeux laiteux, peau morte avec veines, bleus et morsures
-  peints par Cycles, vêtements déchirés et tachés de sang, habillés sur legL/legR/body/armL/armR ;
+  peints par Cycles (couleur avec l'ombre des creux, relief en normal map, brillance en roughness map :
+  pores, rides, peau qui pèle, lividités, ventre verdâtre, coulures de sang, griffures ; tissu avec
+  trame, plis et usure), vêtements déchirés et tachés de sang, habillés sur legL/legR/body/armL/armR ;
   un modèle par type — coureur maigre, gonflé au gros ventre, hurleur bouche ouverte, policier et
   soldat casqués avec gilet pare-balles — et par ancienne vie : facteur et sa sacoche, médecin en
   blouse, cuisinier en tablier, ouvrier en gilet orange et casque de chantier, bûcheron en chemise à

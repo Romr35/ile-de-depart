@@ -22,9 +22,12 @@ const Models = {
       const man = await (await fetch('assets/models/manifest.json')).json();
       this.defs = man.materials;
       const texNames = new Set(Object.values(man.materials).map((d) => d.tex).filter(Boolean));
+      // Relief (normal map) et brillance (roughness map) : des données, pas des couleurs
+      const dataTex = new Set(Object.values(man.materials).flatMap((d) => [d.normal, d.rtex]).filter(Boolean));
+      for (const t of dataTex) texNames.add(t);
       for (const t of TERRAIN_TEXTURES) texNames.add(t);
       // Textures peintes sur un modèle (soldat Hunyuan3D) : UV du glTF, pas de répétition
-      const atlas = new Set(Object.values(man.materials).filter((d) => d.atlas).map((d) => d.tex));
+      const atlas = new Set(Object.values(man.materials).filter((d) => d.atlas).flatMap((d) => [d.tex, d.normal, d.rtex]));
       const loader = new THREE.TextureLoader();
       await Promise.all([...texNames].map((n) => new Promise((done) => {
         loader.load(`assets/textures/${n}.png`, (t) => {
@@ -34,7 +37,7 @@ const Models = {
           } else {
             t.wrapS = t.wrapT = THREE.RepeatWrapping;
           }
-          t.colorSpace = THREE.SRGBColorSpace;
+          t.colorSpace = dataTex.has(n) ? THREE.NoColorSpace : THREE.SRGBColorSpace;
           t.anisotropy = 4;
           this.tex[n] = t;
           done();
@@ -66,6 +69,8 @@ const Models = {
       roughness: d.rough != null ? d.rough : 0.8,
       metalness: d.metal || 0,
       map: d.tex ? this.tex[d.tex] || null : null,
+      normalMap: d.normal ? this.tex[d.normal] || null : null,
+      roughnessMap: d.rtex ? this.tex[d.rtex] || null : null,
     });
     if (d.glow) {
       m.emissive = new THREE.Color(d.glow);

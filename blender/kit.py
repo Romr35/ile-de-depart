@@ -65,6 +65,21 @@ def material(name):
         sock(mix.inputs, 'A_Color').default_value = (*hex_lin(d.get('color', '#ffffff')), 1)
         nt.links.new(node.outputs['Color'], sock(mix.inputs, 'B_Color'))
         nt.links.new(sock(mix.outputs, 'Result_Color'), bsdf.inputs['Base Color'])
+    # Relief (normal map) et brillance (roughness map) peints (zombies réalistes)
+    for key in ('normal', 'rtex'):
+        path = os.path.join(TEX_DIR, d[key] + '.png') if d.get(key) else None
+        if not (path and os.path.exists(path)):
+            continue
+        img = bpy.data.images.load(path, check_existing=True)
+        img.colorspace_settings.name = 'Non-Color'
+        node = nt.nodes.new('ShaderNodeTexImage')
+        node.image = img
+        if key == 'normal':
+            nm = nt.nodes.new('ShaderNodeNormalMap')
+            nt.links.new(node.outputs['Color'], nm.inputs['Color'])
+            nt.links.new(nm.outputs['Normal'], bsdf.inputs['Normal'])
+        else:
+            nt.links.new(node.outputs['Color'], bsdf.inputs['Roughness'])
     return m
 
 
