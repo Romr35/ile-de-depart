@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 620" width="1000" height="620">
+  <!-- Logo complet : l'emblème (icon.svg) posé sur une plaque de tôle rivetée.
+       Pour régénérer assets/logo.png : npm run logo -->
+  <defs>
+    <linearGradient id="l-plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2b22"/>
+      <stop offset="1" stop-color="#191210"/>
+    </linearGradient>
+    <linearGradient id="l-edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f29a4a"/>
+      <stop offset="1" stop-color="#b9521f"/>
+    </linearGradient>
+    <linearGradient id="l-title" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="0.55" stop-color="#f6dcae"/>
+      <stop offset="1" stop-color="#e9a159"/>
+    </linearGradient>
+    <g id="l-rivet">
+      <circle r="7" fill="#9c5129"/>
+      <circle r="7" fill="none" stroke="#120c09" stroke-width="2"/>
+      <circle cx="-2" cy="-2" r="2.4" fill="#ffd3a0" opacity="0.8"/>
+    </g>
+  </defs>
+
+  <!-- Plaque -->
+  <path d="M104 352 H896 L920 376 V496 L896 520 H104 L80 496 V376 Z"
+        fill="url(#l-plate)" stroke="url(#l-edge)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M112 365 H888 L907 384 V488 L888 507 H112 L93 488 V384 Z"
+        fill="none" stroke="#e07a32" stroke-width="2" opacity="0.35"/>
+  <use href="#l-rivet" xlink:href="#l-rivet" x="108" y="380"/>
+  <use href="#l-rivet" xlink:href="#l-rivet" x="892" y="380"/>
+  <use href="#l-rivet" xlink:href="#l-rivet" x="108" y="492"/>
+  <use href="#l-rivet" xlink:href="#l-rivet" x="892" y="492"/>
+
+  <!-- Emblème -->
+  <image href="icon.svg" xlink:href="icon.svg" x="315" y="10" width="370" height="370"/>
+
+  <!-- Titre -->
+  <g style="font-family: Bahnschrift, 'Arial Narrow', Impact, sans-serif; font-weight: 700; font-size: 96px"
+     text-anchor="middle">
+    <text x="500" y="481" textLength="690" lengthAdjust="spacing"
+          fill="#6b2a17" stroke="#6b2a17" stroke-width="12" stroke-linejoin="round">ÎLE DE DÉPART</text>
+    <text x="500" y="475" textLength="690" lengthAdjust="spacing"
+          fill="url(#l-title)" stroke="#0e0a08" stroke-width="12" stroke-linejoin="round"
+          paint-order="stroke">ÎLE DE DÉPART</text>
+  </g>
+
+  <!-- Devise -->
+  <g stroke="#e07a32" stroke-width="3" stroke-linecap="round">
+    <path d="M120 578 H196"/>
+    <path d="M804 578 H880"/>
+  </g>
+  <g fill="#e07a32">
+    <path d="M196 572 L202 578 L196 584 L190 578 Z"/>
+    <path d="M804 572 L810 578 L804 584 L798 578 Z"/>
+  </g>
+  <g style="font-family: Bahnschrift, 'Segoe UI', sans-serif; font-weight: 600; font-size: 28px" text-anchor="middle">
+    <text x="500" y="590" textLength="560" lengthAdjust="spacing" fill="#000" opacity="0.55">SURVIS · RÉCUPÈRE · RECONSTRUIS</text>
+    <text x="500" y="588" textLength="560" lengthAdjust="spacing" fill="#f3b97e">SURVIS · RÉCUPÈRE · RECONSTRUIS</text>
+  </g>
+</svg>

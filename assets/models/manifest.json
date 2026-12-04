@@ -1,0 +1,465 @@
+{
+ "models": [
+  "axe",
+  "barrel",
+  "barricade",
+  "base_1",
+  "base_2",
+  "base_3",
+  "base_4",
+  "base_5",
+  "bat",
+  "boar",
+  "boulder",
+  "building_l",
+  "building_s",
+  "bush",
+  "camp",
+  "cap",
+  "car",
+  "chainsaw",
+  "chest",
+  "cone",
+  "crowbar",
+  "debris",
+  "deer",
+  "drill",
+  "dumpster",
+  "fish",
+  "fishing_rod",
+  "gazebo",
+  "hat_wide",
+  "knife",
+  "lamp_post",
+  "log",
+  "machete",
+  "mine_entrance",
+  "minecart",
+  "ore_gold",
+  "ore_iron",
+  "ore_silver",
+  "pickaxe",
+  "pier",
+  "pine",
+  "pipe",
+  "pistol",
+  "rabbit",
+  "reeds",
+  "rifle",
+  "rock",
+  "ruin",
+  "safe",
+  "shotgun",
+  "silver_blade",
+  "sledge",
+  "soldier",
+  "stump",
+  "survivor",
+  "tree",
+  "wreck",
+  "zombie_a",
+  "zombie_b",
+  "zombie_c",
+  "zombie_d"
+ ],
+ "materials": {
+  "wood": {
+   "tex": "wood",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "uv": 0.8
+  },
+  "wood_dark": {
+   "tex": "wood",
+   "color": "#8a7a6a",
+   "rough": 0.9,
+   "uv": 0.8
+  },
+  "bark": {
+   "tex": "bark",
+   "color": "#ffffff",
+   "rough": 0.95,
+   "uv": 0.6
+  },
+  "bark_pale": {
+   "tex": "bark",
+   "color": "#c9c0b4",
+   "rough": 0.95,
+   "uv": 0.6
+  },
+  "metal": {
+   "tex": "metal",
+   "color": "#ffffff",
+   "rough": 0.55,
+   "metal": 0.35,
+   "uv": 0.8
+  },
+  "metal_dark": {
+   "tex": "metal",
+   "color": "#5c6064",
+   "rough": 0.5,
+   "metal": 0.4,
+   "uv": 0.8
+  },
+  "paint": {
+   "tex": "metal",
+   "color": "#ffffff",
+   "rough": 0.6,
+   "metal": 0.2,
+   "uv": 0.8,
+   "tint": true
+  },
+  "rust": {
+   "tex": "rust",
+   "color": "#ffffff",
+   "rough": 0.9,
+   "metal": 0.15,
+   "uv": 0.7
+  },
+  "tire": {
+   "tex": "stone",
+   "color": "#2a2a2a",
+   "rough": 0.95,
+   "uv": 0.4
+  },
+  "glass": {
+   "color": "#22303a",
+   "rough": 0.15,
+   "metal": 0.6
+  },
+  "concrete": {
+   "tex": "concrete",
+   "color": "#ffffff",
+   "rough": 0.95,
+   "uv": 1.2
+  },
+  "concrete_d": {
+   "tex": "concrete",
+   "color": "#8f8a84",
+   "rough": 0.95,
+   "uv": 1.2
+  },
+  "brick": {
+   "tex": "brick",
+   "color": "#b9ab9e",
+   "rough": 0.95,
+   "uv": 1.0
+  },
+  "stone": {
+   "tex": "stone",
+   "color": "#ffffff",
+   "rough": 0.95,
+   "uv": 0.9,
+   "tint": true
+  },
+  "stone_dark": {
+   "tex": "stone",
+   "color": "#55524e",
+   "rough": 0.95,
+   "uv": 0.9
+  },
+  "tarp": {
+   "tex": "fabric",
+   "color": "#5d6b4a",
+   "rough": 0.9,
+   "uv": 0.6,
+   "tint": true
+  },
+  "sandbag": {
+   "tex": "fabric",
+   "color": "#a8956b",
+   "rough": 0.95,
+   "uv": 0.4
+  },
+  "foliage": {
+   "tex": "foliage",
+   "color": "#ffffff",
+   "rough": 0.9,
+   "uv": 0.5,
+   "tint": true
+  },
+  "grass_blade": {
+   "tex": "foliage",
+   "color": "#c8d890",
+   "rough": 0.9,
+   "uv": 0.5
+  },
+  "bone": {
+   "color": "#d8cfbc",
+   "rough": 0.7
+  },
+  "paper": {
+   "color": "#d9d2c0",
+   "rough": 0.9
+  },
+  "black": {
+   "color": "#151515",
+   "rough": 0.6
+  },
+  "gold_trim": {
+   "color": "#c9a94a",
+   "rough": 0.35,
+   "metal": 0.9
+  },
+  "steel": {
+   "tex": "metal",
+   "color": "#c3c9cf",
+   "rough": 0.3,
+   "metal": 0.85,
+   "uv": 0.4
+  },
+  "gunmetal": {
+   "tex": "metal",
+   "color": "#3a3c3e",
+   "rough": 0.45,
+   "metal": 0.7,
+   "uv": 0.4
+  },
+  "silver_mtl": {
+   "color": "#e4ebf2",
+   "rough": 0.2,
+   "metal": 1.0
+  },
+  "ore_iron": {
+   "color": "#c0652a",
+   "rough": 0.5,
+   "metal": 0.5,
+   "glow": "#2a1004"
+  },
+  "ore_silver": {
+   "color": "#eef3f8",
+   "rough": 0.25,
+   "metal": 0.9,
+   "glow": "#3a4652"
+  },
+  "ore_gold": {
+   "color": "#ffd23a",
+   "rough": 0.25,
+   "metal": 0.9,
+   "glow": "#8a6400"
+  },
+  "lamp": {
+   "color": "#ffcf7a",
+   "rough": 0.5,
+   "glow": "#ffb347"
+  },
+  "lamp_cold": {
+   "color": "#e8f0ff",
+   "rough": 0.5,
+   "glow": "#cfe0ff"
+  },
+  "red_light": {
+   "color": "#ff4a3a",
+   "rough": 0.5,
+   "glow": "#ff2a1a"
+  },
+  "c_jacket": {
+   "tex": "camo",
+   "color": "#5b6b3a",
+   "rough": 0.9,
+   "uv": 0.35,
+   "tint": true
+  },
+  "c_vest": {
+   "tex": "fabric",
+   "color": "#3c3f3a",
+   "rough": 0.85,
+   "uv": 0.3,
+   "tint": true
+  },
+  "c_pants": {
+   "tex": "fabric",
+   "color": "#3b3a33",
+   "rough": 0.9,
+   "uv": 0.35,
+   "tint": true
+  },
+  "c_boots": {
+   "tex": "leather",
+   "color": "#2a221b",
+   "rough": 0.7,
+   "uv": 0.3,
+   "tint": true
+  },
+  "c_skin": {
+   "tex": "skin",
+   "color": "#d9b08c",
+   "rough": 0.75,
+   "uv": 0.3,
+   "tint": true
+  },
+  "c_hair": {
+   "tex": "fabric",
+   "color": "#2e2a26",
+   "rough": 0.9,
+   "uv": 0.2,
+   "tint": true
+  },
+  "c_mask": {
+   "tex": "fabric",
+   "color": "#6e2f25",
+   "rough": 0.9,
+   "uv": 0.25,
+   "tint": true
+  },
+  "c_bag": {
+   "tex": "leather",
+   "color": "#6b5638",
+   "rough": 0.85,
+   "uv": 0.3,
+   "tint": true
+  },
+  "c_gloves": {
+   "tex": "leather",
+   "color": "#3a3630",
+   "rough": 0.8,
+   "uv": 0.2,
+   "tint": true
+  },
+  "c_hat": {
+   "tex": "fabric",
+   "color": "#2a2522",
+   "rough": 0.9,
+   "uv": 0.3,
+   "tint": true
+  },
+  "c_eye": {
+   "color": "#111111",
+   "rough": 0.3
+  },
+  "c_uniform": {
+   "tex": "camo_urban",
+   "color": "#ffffff",
+   "rough": 0.9,
+   "uv": 0.3,
+   "tint": true
+  },
+  "c_balaclava": {
+   "tex": "camo_urban",
+   "color": "#cfcfcf",
+   "rough": 0.9,
+   "uv": 0.22,
+   "tint": true
+  },
+  "c_armor": {
+   "tex": "fabric",
+   "color": "#2c2f31",
+   "rough": 0.85,
+   "uv": 0.22,
+   "tint": true
+  },
+  "c_pouch": {
+   "tex": "fabric",
+   "color": "#3f4344",
+   "rough": 0.85,
+   "uv": 0.18,
+   "tint": true
+  },
+  "c_webbing": {
+   "tex": "fabric",
+   "color": "#1e2021",
+   "rough": 0.8,
+   "uv": 0.12
+  },
+  "c_pads": {
+   "color": "#252729",
+   "rough": 0.45,
+   "metal": 0.1
+  },
+  "c_tgloves": {
+   "tex": "leather",
+   "color": "#4a4d4f",
+   "rough": 0.75,
+   "uv": 0.15,
+   "tint": true
+  },
+  "c_band": {
+   "tex": "fabric",
+   "color": "#b8432f",
+   "rough": 0.8,
+   "uv": 0.15,
+   "tint": true
+  },
+  "hy_soldier": {
+   "tex": "hy_soldier",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "z_skin": {
+   "tex": "zskin",
+   "color": "#ffffff",
+   "rough": 0.8,
+   "uv": 0.3,
+   "tint": true
+  },
+  "z_cloth": {
+   "tex": "zcloth",
+   "color": "#4a4f5a",
+   "rough": 0.95,
+   "uv": 0.3,
+   "tint": true
+  },
+  "z_cloth2": {
+   "tex": "zcloth",
+   "color": "#3a3a44",
+   "rough": 0.95,
+   "uv": 0.3,
+   "tint": true
+  },
+  "z_eye": {
+   "color": "#ffd23a",
+   "rough": 0.3,
+   "glow": "#c08a00"
+  },
+  "fur": {
+   "tex": "fur",
+   "color": "#8a6a48",
+   "rough": 0.95,
+   "uv": 0.3,
+   "tint": true
+  },
+  "fur_light": {
+   "tex": "fur",
+   "color": "#d8cbb5",
+   "rough": 0.95,
+   "uv": 0.3
+  },
+  "fur_dark": {
+   "tex": "fur",
+   "color": "#3a2e26",
+   "rough": 0.95,
+   "uv": 0.3
+  },
+  "hoof": {
+   "color": "#2a2420",
+   "rough": 0.6
+  },
+  "antler": {
+   "tex": "bark",
+   "color": "#d8c8a8",
+   "rough": 0.8,
+   "uv": 0.2
+  },
+  "fish": {
+   "tex": "metal",
+   "color": "#8fa39a",
+   "rough": 0.35,
+   "metal": 0.5,
+   "uv": 0.2
+  },
+  "boat_hull": {
+   "tex": "metal",
+   "color": "#5a6e7a",
+   "rough": 0.6,
+   "metal": 0.3,
+   "uv": 0.8
+  },
+  "rope": {
+   "tex": "fabric",
+   "color": "#b8a47a",
+   "rough": 0.95,
+   "uv": 0.2
+  }
+ }
+}

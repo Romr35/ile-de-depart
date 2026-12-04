@@ -1,0 +1,87 @@
+# ============================================================
+#  Matériaux du jeu (partagés par tous les modèles).
+#  Le build les écrit dans assets/models/manifest.json : le jeu
+#  crée chaque matériau une seule fois à partir de cette liste.
+#
+#  tex   = texture de assets/textures/ (faite par textures.py)
+#  color = couleur multipliée par la texture
+#  rough / metal = rugosité / aspect métallique (0..1)
+#  uv    = taille (en cases) d'une répétition de la texture
+#  tint  = la couleur change d'un objet à l'autre (le jeu la remplace)
+#  glow  = couleur qui brille dans le noir
+#  atlas = texture peinte sur le modèle (UV d'origine, pas de répétition)
+# ============================================================
+MATERIALS = {
+    # --- Bois, métal, pierre ---
+    'wood':        dict(tex='wood', color='#ffffff', rough=0.85, uv=0.8),
+    'wood_dark':   dict(tex='wood', color='#8a7a6a', rough=0.9, uv=0.8),
+    'bark':        dict(tex='bark', color='#ffffff', rough=0.95, uv=0.6),
+    'bark_pale':   dict(tex='bark', color='#c9c0b4', rough=0.95, uv=0.6),
+    'metal':       dict(tex='metal', color='#ffffff', rough=0.55, metal=0.35, uv=0.8),
+    'metal_dark':  dict(tex='metal', color='#5c6064', rough=0.5, metal=0.4, uv=0.8),
+    'paint':       dict(tex='metal', color='#ffffff', rough=0.6, metal=0.2, uv=0.8, tint=True),
+    'rust':        dict(tex='rust', color='#ffffff', rough=0.9, metal=0.15, uv=0.7),
+    'tire':        dict(tex='stone', color='#2a2a2a', rough=0.95, uv=0.4),
+    'glass':       dict(color='#22303a', rough=0.15, metal=0.6),
+    'concrete':    dict(tex='concrete', color='#ffffff', rough=0.95, uv=1.2),
+    'concrete_d':  dict(tex='concrete', color='#8f8a84', rough=0.95, uv=1.2),
+    'brick':       dict(tex='brick', color='#b9ab9e', rough=0.95, uv=1.0),
+    'stone':       dict(tex='stone', color='#ffffff', rough=0.95, uv=0.9, tint=True),
+    'stone_dark':  dict(tex='stone', color='#55524e', rough=0.95, uv=0.9),
+    'tarp':        dict(tex='fabric', color='#5d6b4a', rough=0.9, uv=0.6, tint=True),
+    'sandbag':     dict(tex='fabric', color='#a8956b', rough=0.95, uv=0.4),
+    'foliage':     dict(tex='foliage', color='#ffffff', rough=0.9, uv=0.5, tint=True),
+    'grass_blade': dict(tex='foliage', color='#c8d890', rough=0.9, uv=0.5),
+    'bone':        dict(color='#d8cfbc', rough=0.7),
+    'paper':       dict(color='#d9d2c0', rough=0.9),
+    'black':       dict(color='#151515', rough=0.6),
+    'gold_trim':   dict(color='#c9a94a', rough=0.35, metal=0.9),
+    'steel':       dict(tex='metal', color='#c3c9cf', rough=0.3, metal=0.85, uv=0.4),
+    'gunmetal':    dict(tex='metal', color='#3a3c3e', rough=0.45, metal=0.7, uv=0.4),
+    'silver_mtl':  dict(color='#e4ebf2', rough=0.2, metal=1.0),
+    # --- Minerais ---
+    'ore_iron':    dict(color='#c0652a', rough=0.5, metal=0.5, glow='#2a1004'),
+    'ore_silver':  dict(color='#eef3f8', rough=0.25, metal=0.9, glow='#3a4652'),
+    'ore_gold':    dict(color='#ffd23a', rough=0.25, metal=0.9, glow='#8a6400'),
+    # --- Lumières ---
+    'lamp':        dict(color='#ffcf7a', rough=0.5, glow='#ffb347'),
+    'lamp_cold':   dict(color='#e8f0ff', rough=0.5, glow='#cfe0ff'),
+    'red_light':   dict(color='#ff4a3a', rough=0.5, glow='#ff2a1a'),
+    # --- Personnages (le jeu change ces couleurs : joueur, PNJ, zombie) ---
+    'c_jacket':    dict(tex='camo', color='#5b6b3a', rough=0.9, uv=0.35, tint=True),
+    'c_vest':      dict(tex='fabric', color='#3c3f3a', rough=0.85, uv=0.3, tint=True),
+    'c_pants':     dict(tex='fabric', color='#3b3a33', rough=0.9, uv=0.35, tint=True),
+    'c_boots':     dict(tex='leather', color='#2a221b', rough=0.7, uv=0.3, tint=True),
+    'c_skin':      dict(tex='skin', color='#d9b08c', rough=0.75, uv=0.3, tint=True),
+    'c_hair':      dict(tex='fabric', color='#2e2a26', rough=0.9, uv=0.2, tint=True),
+    'c_mask':      dict(tex='fabric', color='#6e2f25', rough=0.9, uv=0.25, tint=True),
+    'c_bag':       dict(tex='leather', color='#6b5638', rough=0.85, uv=0.3, tint=True),
+    'c_gloves':    dict(tex='leather', color='#3a3630', rough=0.8, uv=0.2, tint=True),
+    'c_hat':       dict(tex='fabric', color='#2a2522', rough=0.9, uv=0.3, tint=True),
+    'c_eye':       dict(color='#111111', rough=0.3),
+    # --- Soldat (personnage du joueur) : c_band = brassard, couleur du joueur en coop ---
+    'c_uniform':   dict(tex='camo_urban', color='#ffffff', rough=0.9, uv=0.3, tint=True),
+    'c_balaclava': dict(tex='camo_urban', color='#cfcfcf', rough=0.9, uv=0.22, tint=True),
+    'c_armor':     dict(tex='fabric', color='#2c2f31', rough=0.85, uv=0.22, tint=True),
+    'c_pouch':     dict(tex='fabric', color='#3f4344', rough=0.85, uv=0.18, tint=True),
+    'c_webbing':   dict(tex='fabric', color='#1e2021', rough=0.8, uv=0.12),
+    'c_pads':      dict(color='#252729', rough=0.45, metal=0.1),
+    'c_tgloves':   dict(tex='leather', color='#4a4d4f', rough=0.75, uv=0.15, tint=True),
+    'c_band':      dict(tex='fabric', color='#b8432f', rough=0.8, uv=0.15, tint=True),
+    # Soldat Hunyuan3D : texture générée par l'IA (copiée par hunyuan.py)
+    'hy_soldier':  dict(tex='hy_soldier', color='#ffffff', rough=0.85, atlas=True),
+    'z_skin':      dict(tex='zskin', color='#ffffff', rough=0.8, uv=0.3, tint=True),
+    'z_cloth':     dict(tex='zcloth', color='#4a4f5a', rough=0.95, uv=0.3, tint=True),
+    'z_cloth2':    dict(tex='zcloth', color='#3a3a44', rough=0.95, uv=0.3, tint=True),
+    'z_eye':       dict(color='#ffd23a', rough=0.3, glow='#c08a00'),
+    # --- Animaux ---
+    'fur':         dict(tex='fur', color='#8a6a48', rough=0.95, uv=0.3, tint=True),
+    'fur_light':   dict(tex='fur', color='#d8cbb5', rough=0.95, uv=0.3),
+    'fur_dark':    dict(tex='fur', color='#3a2e26', rough=0.95, uv=0.3),
+    'hoof':        dict(color='#2a2420', rough=0.6),
+    'antler':      dict(tex='bark', color='#d8c8a8', rough=0.8, uv=0.2),
+    'fish':        dict(tex='metal', color='#8fa39a', rough=0.35, metal=0.5, uv=0.2),
+    # --- Bateau, ponton ---
+    'boat_hull':   dict(tex='metal', color='#5a6e7a', rough=0.6, metal=0.3, uv=0.8),
+    'rope':        dict(tex='fabric', color='#b8a47a', rough=0.95, uv=0.2),
+}
