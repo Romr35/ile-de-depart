@@ -100,7 +100,7 @@ class InventoryScreen {
       this.edit(() => {
         const cur = gear.cursor;
         gear.cursor = null;
-        let left = gear.inv.add(cur.id, cur.n, gear.order(cur.id));
+        let left = gear.inv.addStack(cur, gear.order(cur.id));
         if (left && this.chest) left = this.chest.slots.add(cur.id, left);
         if (left) gear.extra[cur.id] = (gear.extra[cur.id] || 0) + left;
       });
@@ -182,7 +182,7 @@ class InventoryScreen {
     const max = box === 'armor' ? 1 : itemMax(cur.id);
     if (!st) {
       const k = Math.min(cur.n, max);
-      this.set(box, i, { id: cur.id, n: k });
+      this.set(box, i, { ...cur, n: k });
       cur.n -= k;
     } else if (st.id === cur.id) {
       const k = Math.min(cur.n, max - st.n);
@@ -202,7 +202,7 @@ class InventoryScreen {
     if (!cur) {
       if (st) {
         const k = Math.ceil(st.n / 2);
-        gear.cursor = { id: st.id, n: k };
+        gear.cursor = { ...st, n: k };
         st.n -= k;
         this.set(box, i, st);
       }
@@ -211,7 +211,7 @@ class InventoryScreen {
     if (!this.accepts(box, i, cur.id)) return;
     const max = box === 'armor' ? 1 : itemMax(cur.id);
     if (!st) {
-      this.set(box, i, { id: cur.id, n: 1 });
+      this.set(box, i, { ...cur, n: 1 });
       cur.n--;
     } else if (st.id === cur.id && st.n < max) {
       st.n++;
@@ -228,14 +228,14 @@ class InventoryScreen {
     const it = ITEMS[st.id];
     let left = st.n;
     if (box === 'armor' || box === 'chest') {
-      left = gear.inv.add(st.id, st.n, gear.order(st.id));
+      left = gear.inv.addStack(st, gear.order(st.id));
     } else if (it.kind === 'gear' && gear.equipSlotFor(st.id)) {
       gear.armor[gear.equipSlotFor(st.id)] = st.id;
       left = 0;
     } else if (this.chest) {
-      left = this.chest.slots.add(st.id, st.n);
+      left = this.chest.slots.addStack(st);
     } else {
-      left = gear.inv.add(st.id, st.n, +i < HOTBAR ? MAIN_IDX : HOT_IDX);
+      left = gear.inv.addStack(st, +i < HOTBAR ? MAIN_IDX : HOT_IDX);
     }
     this.set(box, i, left ? { id: st.id, n: left } : null);
   }
@@ -274,7 +274,7 @@ class InventoryScreen {
   cell(box, i, st, cls = '', label = '') {
     const it = st && ITEMS[st.id];
     return `<div class="cell${cls}" data-box="${box}" data-i="${i}">${label}`
-      + (it ? `<span class="ic">${it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}` : '') + '</div>';
+      + (it ? `<span class="ic">${it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}${durBar(st)}` : '') + '</div>';
   }
 
   // Pile à la souris + bulle d'info de la case survolée
@@ -299,6 +299,7 @@ class InventoryScreen {
           const it = ITEMS[st.id], g = GEAR[st.id];
           const use = this.gear.useLabel(st.id);
           tip = `<b>${it.icon} ${it.name}${st.n > 1 ? ` ×${st.n}` : ''}</b><span>${it.desc || ''}${tierNote(st.id)}</span>`
+            + (maxDur(st.id) ? `<em>🔧 Usure : ${durOf(st)} / ${maxDur(st.id)}</em>` : '')
             + (g && g.slot ? `<em>${GEAR_SLOTS[g.slot].name}</em>` : '')
             + (use ? `<em>En main : [R] ${use}</em>` : '');
         } else if (h.box === 'armor') {
@@ -441,13 +442,13 @@ class HotbarHud {
 
   update(dt) {
     const gear = this.game.gear;
-    const key = gear.sel + '|' + HOT_IDX.map((i) => { const st = gear.inv.s[i]; return st ? st.id + st.n : ''; }).join(',');
+    const key = gear.sel + '|' + HOT_IDX.map((i) => { const st = gear.inv.s[i]; return st ? st.id + st.n + ':' + (st.d != null ? st.d : '') : ''; }).join(',');
     if (key !== this.last) {
       this.last = key;
       this.row.innerHTML = HOT_IDX.map((i) => {
         const st = gear.inv.s[i], it = st && ITEMS[st.id];
         return `<div class="cell${i === gear.sel ? ' sel' : ''}"><i class="num">${i + 1}</i>`
-          + (it ? `<span class="ic">${it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}` : '') + '</div>';
+          + (it ? `<span class="ic">${it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}${durBar(st)}` : '') + '</div>';
       }).join('');
     }
     // Nom de l'objet en main, affiché un instant quand il change

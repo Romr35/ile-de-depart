@@ -834,6 +834,9 @@ class Game {
     // Talents : chance en plus de trouver le butin rare de ce métier
     if (LOOT.from[stat]) bonus.lb = this.jobs.lootBonus(LOOT.from[stat][0]);
 
+    // Usure de l'outil (seulement s'il en faut un pour cet objet)
+    if (tool) this.wearHeld();
+
     // En coop, c'est l'hôte qui décide du résultat.
     if (this.isClient) Net.api.send('host', { t: 'hit', i: target.index, type: target.type, ...bonus });
     else this.resolveHit(target.index, this.myId, bonus);
@@ -961,6 +964,20 @@ class Game {
       Achievements.check(this);
     }
     if (gup) this.generalUp(gup);
+  }
+
+  // Usure de l'outil ou de la canne en main : prévient quand il va casser, puis quand il casse
+  wearHeld(n = 1) {
+    const id = this.gear.heldId, r = this.gear.wear(n);
+    if (!r || !id) return;
+    const it = ITEMS[id];
+    if (r === 'low') this.ui.toast(`⚠️ ${it.icon} ${it.name} est presque usé(e) : pense à en refabriquer un(e).`, '#f0c040');
+    else {
+      Sound.play('deny');
+      this.effects.text(this.to3D(this.player.x, this.player.y, 2.4), `💥 ${it.icon}`, '#ff9c8c');
+      this.ui.toast(`💥 ${it.icon} ${it.name} s’est cassé(e) ! Refabrique-le à l’${BASIC_CRAFT.includes(id) ? 'inventaire (I)' : 'établi de la base'}.`, '#ff9c8c');
+      this.onGearChanged();
+    }
   }
 
   // XP générale seule (fabriquer…)

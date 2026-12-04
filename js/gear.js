@@ -87,6 +87,30 @@ const LOOT = {
   animal: 0.35,         // graisse sur un animal chassé (pas les infectés)
   price: { scrap: 40, metal: 8 },   // chez Victor le marchand : 1 butin (très cher, exprès)
 };
+// Usure : les outils et les cannes à pêche ont une barre de vie (nombre d'utilisations).
+// Un coup sur un objet qui demande l'outil = 1 ; une prise à la pêche = 1. À 0, l'objet casse
+// et il faut le refabriquer. Valeur gardée dans la pile : { id, n, d } (d absent = neuf).
+const DURABILITY = {
+  starter: 50,                                  // hache et pied-de-biche rouillés
+  tool: [0, 80, 150, 250, 350, 450, 800],       // par palier (foreuse = palier 6)
+  rod: [0, 50, 120, 250],
+};
+function maxDur(id) {
+  const g = GEAR[id];
+  if (!g || (g.slot !== 'tool' && g.slot !== 'rod')) return 0;
+  if (g.starter) return DURABILITY.starter;
+  const t = DURABILITY[g.slot === 'rod' ? 'rod' : 'tool'];
+  return t[Math.min(t.length - 1, g.tier || 1)];
+}
+const durOf = (st) => (st && maxDur(st.id) ? (st.d != null ? st.d : maxDur(st.id)) : 0);
+// Petite barre de vie sous l'icône (cases de l'inventaire et barre d'objets)
+function durBar(st) {
+  const m = st && maxDur(st.id);
+  if (!m || st.d == null || st.d >= m) return '';
+  const p = st.d / m, c = p > 0.5 ? '#7fdc6a' : p > 0.2 ? '#f0c040' : '#ff5a4a';
+  return `<i class="dur"><i style="width:${Math.max(4, Math.round(p * 100))}%;background:${c}"></i></i>`;
+}
+
 // Recettes qu'on peut fabriquer partout (inventaire, touche I). Tout le reste se fabrique
 // à l'établi de la base (voir 'workbench' dans interior.js).
 const BASIC_CRAFT = ['axe_rusty', 'crowbar_rusty', 'pickaxe_wood', 'knife', 'rod_basic', 'poultice'];
@@ -101,7 +125,7 @@ const ORE_POWER = (n) => ({ rocks: n, copperVeins: n, ironVeins: n, silverVeins:
 
 const GEAR = {
   axe_rusty:     { slot: 'tool', tool: 'axe', tier: 1, starter: true, name: 'Hache rouillée', icon: '🪓', cost: { wood: 4, scrap: 2 },
-                    desc: 'Coupe le bois (arbres, sapins, troncs, barricades). Mieux que rien.', bonus: {} },
+                    desc: 'Coupe les arbres morts et les barricades. Mieux que rien.', bonus: {} },
   axe_sharp:      { slot: 'tool', tool: 'axe', tier: 2, name: 'Hache affûtée', icon: '🪓', cost: { wood: 8, scrap: 6, sap: 1, plates: 1, whetstone: 1 },
                     desc: 'Coupe aussi les sapins et les gros troncs · +1 dégât', bonus: { power: { trees: 1, pines: 1, logs: 1, barricades: 1 } } },
   crowbar_rusty:  { slot: 'tool', tool: 'crowbar', tier: 1, starter: true, name: 'Pied-de-biche rouillé', icon: '🔧', cost: { wood: 4, scrap: 2 },
@@ -413,14 +437,24 @@ class Slots {
     return removed;
   }
 
-  serialize() { return this.s.map((st) => (st ? [st.id, st.n] : 0)); }
+  serialize() { return this.s.map((st) => (st ? (st.d != null ? [st.id, st.n, st.d] : [st.id, st.n]) : 0)); }
+
+  // Range une pile telle quelle (objet usé : on garde son usure) dans la première case libre
+  addStack(st, order = null) {
+    if (st.d == null || st.n !== 1) return this.add(st.id, st.n, order);
+    for (const i of order || this.indexes()) if (!this.s[i]) { this.s[i] = { ...st }; return 0; }
+    return 1;
+  }
 
   load(arr) {
     this.s.fill(null);
     if (!Array.isArray(arr)) return;
     for (let i = 0; i < Math.min(arr.length, this.s.length); i++) {
       const e = arr[i];
-      if (Array.isArray(e) && ITEMS[e[0]] && e[1] > 0) this.s[i] = { id: e[0], n: Math.min(Math.floor(e[1]), itemMax(e[0])) };
+      if (Array.isArray(e) && ITEMS[e[0]] && e[1] > 0) {
+        this.s[i] = { id: e[0], n: Math.min(Math.floor(e[1]), itemMax(e[0])) };
+        if (e[2] != null && maxDur(e[0])) this.s[i].d = clamp(Math.floor(e[2]), 1, maxDur(e[0]));
+      }
     }
   }
 }
@@ -614,6 +648,15 @@ class Gear {
       return s + (p[stat] || 0) + (p.all || 0);
     }, 0);
   }
+  // Usure de l'objet en main (outil ou canne). Renvoie 'broken', 'low' ou ''.
+  wear(n = 1) {
+    const st = this.inv.s[this.sel], m = st && maxDur(st.id);
+    if (!m) return '';
+    st.d = durOf(st) - n;
+    if (st.d <= 0) { this.inv.s[this.sel] = null; return 'broken'; }
+    return st.d === Math.ceil(m * 0.15) ? 'low' : '';
+  }
+
   // Emplacement libre où ranger cet objet d'un clic (tenue, ou arme principale puis secondaire)
   equipSlotFor(id) {
     const g = GEAR[id];

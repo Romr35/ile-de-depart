@@ -83,6 +83,7 @@ class Fishing {
       g.stats.fish = (g.stats.fish || 0) + n;
       g.jobXp('fish', this.spot.x, this.spot.y);
       this.treasure();
+      g.wearHeld();
       g.player.swing();
       Achievements.check(g);
       this.stop();
