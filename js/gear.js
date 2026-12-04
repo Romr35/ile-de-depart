@@ -87,19 +87,22 @@ const LOOT = {
   animal: 0.35,         // graisse sur un animal chassé (pas les infectés)
   price: { scrap: 40, metal: 8 },   // chez Victor le marchand : 1 butin (très cher, exprès)
 };
-// Usure : les outils et les cannes à pêche ont une barre de vie (nombre d'utilisations).
-// Un coup sur un objet qui demande l'outil = 1 ; une prise à la pêche = 1. À 0, l'objet casse
+// Usure : outils, cannes à pêche et armes ont une barre de vie (nombre d'utilisations).
+// Un coup sur un objet qui demande l'outil = 1 ; une prise à la pêche = 1 ; un coup d'arme
+// (zombie, animal) = 1 ; un tir = 1. À 0, l'objet casse
 // et il faut le refabriquer. Valeur gardée dans la pile : { id, n, d } (d absent = neuf).
 const DURABILITY = {
   starter: 50,                                  // hache et pied-de-biche rouillés
   tool: [0, 80, 150, 250, 350, 450, 800],       // par palier (foreuse = palier 6)
   rod: [0, 50, 120, 250],
+  melee: [0, 60, 120, 200, 300],                // coups portés, par palier
+  gun: [0, 80, 150, 250, 350],                  // tirs, par palier
 };
 function maxDur(id) {
   const g = GEAR[id];
-  if (!g || (g.slot !== 'tool' && g.slot !== 'rod')) return 0;
+  if (!g || !['tool', 'rod', 'melee', 'gun'].includes(g.slot)) return 0;
   if (g.starter) return DURABILITY.starter;
-  const t = DURABILITY[g.slot === 'rod' ? 'rod' : 'tool'];
+  const t = DURABILITY[g.slot];
   return t[Math.min(t.length - 1, g.tier || 1)];
 }
 const durOf = (st) => (st && maxDur(st.id) ? (st.d != null ? st.d : maxDur(st.id)) : 0);
@@ -468,6 +471,7 @@ class Gear {
     this.inv.s[0] = { id: 'axe_rusty', n: 1 };          // outils de départ
     this.inv.s[1] = { id: 'crowbar_rusty', n: 1 };
     this.armor = Object.fromEntries(ARMOR_SLOTS.map((k) => [k, null]));
+    this.armorDur = {};                   // usure des armes équipées (principale, secondaire)
     this.sel = 0;                         // case choisie dans la barre d'objets
     this.crafted = new Set(['axe_rusty', 'crowbar_rusty']);
     this.cursor = null;                   // pile tenue à la souris (écran d'inventaire)
@@ -649,12 +653,32 @@ class Gear {
     }, 0);
   }
   // Usure de l'objet en main (outil ou canne). Renvoie 'broken', 'low' ou ''.
-  wear(n = 1) {
-    const st = this.inv.s[this.sel], m = st && maxDur(st.id);
+  wear(n = 1) { return this.wearAt(this.sel, n); }
+  wearAt(i, n = 1) {
+    const st = this.inv.s[i], m = st && maxDur(st.id);
     if (!m) return '';
     st.d = durOf(st) - n;
-    if (st.d <= 0) { this.inv.s[this.sel] = null; return 'broken'; }
+    if (st.d <= 0) { this.inv.s[i] = null; return 'broken'; }
     return st.d === Math.ceil(m * 0.15) ? 'low' : '';
+  }
+  // Usure de l'arme utilisée (même ordre que weaponIn) : { id, r } ou null
+  wearWeapon(slot, n = 1) {
+    if (this.heldOf(slot)) { const id = this.heldId; return { id, r: this.wearAt(this.sel, n) }; }
+    const k = WEAPON_SLOTS.find((s) => this.armor[s] && GEAR[this.armor[s]] && GEAR[this.armor[s]].slot === slot);
+    if (k) {
+      const id = this.armor[k], m = maxDur(id);
+      const d = (this.armorDur[k] != null ? this.armorDur[k] : m) - n;
+      if (d <= 0) { this.armor[k] = null; delete this.armorDur[k]; return { id, r: 'broken' }; }
+      this.armorDur[k] = d;
+      return { id, r: d === Math.ceil(m * 0.15) ? 'low' : '' };
+    }
+    if (slot === 'gun') {
+      for (let i = 0; i < HOTBAR; i++) {
+        const st = this.inv.s[i];
+        if (st && GEAR[st.id] && GEAR[st.id].slot === 'gun') return { id: st.id, r: this.wearAt(i, n) };
+      }
+    }
+    return null;
   }
 
   // Emplacement libre où ranger cet objet d'un clic (tenue, ou arme principale puis secondaire)
@@ -700,7 +724,7 @@ class Gear {
       }
       for (const k in solo.extra) extra[k] = (extra[k] || 0) + solo.extra[k];
     }
-    return { slots: inv.serialize(), armor: { ...this.armor }, sel: this.sel, crafted: [...this.crafted], extra };
+    return { slots: inv.serialize(), armor: { ...this.armor }, armorDur: { ...this.armorDur }, sel: this.sel, crafted: [...this.crafted], extra };
   }
 
   load(data, personal = false) {
@@ -709,6 +733,8 @@ class Gear {
       for (const k of ARMOR_SLOTS) {
         const id = data.armor && data.armor[k];
         this.armor[k] = id && slotAccepts(k, id) ? id : null;
+        const d = data.armorDur && data.armorDur[k];
+        if (this.armor[k] && d != null && maxDur(id)) this.armorDur[k] = clamp(Math.floor(d), 1, maxDur(id));
       }
       this.sel = clamp(data.sel | 0, 0, HOTBAR - 1);
       for (const id of data.crafted || []) if (GEAR[id]) this.crafted.add(id);

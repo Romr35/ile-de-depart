@@ -968,7 +968,15 @@ class Game {
 
   // Usure de l'outil ou de la canne en main : prévient quand il va casser, puis quand il casse
   wearHeld(n = 1) {
-    const id = this.gear.heldId, r = this.gear.wear(n);
+    const id = this.gear.heldId;
+    this.wearNotice(id, this.gear.wear(n));
+  }
+  // Arme utilisée (en main, équipée sur le personnage, ou arme à feu de la barre)
+  wearWeapon(slot) {
+    const w = this.gear.wearWeapon(slot);
+    if (w) this.wearNotice(w.id, w.r);
+  }
+  wearNotice(id, r) {
     if (!r || !id) return;
     const it = ITEMS[id];
     if (r === 'low') this.ui.toast(`⚠️ ${it.icon} ${it.name} est presque usé(e) : pense à en refabriquer un(e).`, '#f0c040');
@@ -1077,6 +1085,7 @@ class Game {
     Sound.play('zhit');
     this.effects.burst(this.to3D(z.x, z.y, 0.8), '#6b8f4a', 8);
     this.hitZombie(z, this.meleeDamage(), false, m ? m.id : null);
+    if (m) this.wearWeapon('melee');
   }
 
   // Le joueur local frappe un animal (touche E, métier de chasseur)
@@ -1088,6 +1097,7 @@ class Game {
     player.swing();
     Sound.play('zhit');
     this.herd.hit(a, this.meleeDamage() * this.jobs.damageVsAnimals());
+    if (m) this.wearWeapon('melee');
   }
 
   // Le joueur local tire (touche F) sur le zombie le plus proche à portée.
@@ -1112,6 +1122,7 @@ class Game {
     }
     const w = gun.weapon;
     gear.ammo--;
+    this.wearWeapon('gun');
     player.gunCd = w.cd;
     player.lookAt(z.x, z.y);
     player.setHeld(gun.id, 1.6, 0.55);

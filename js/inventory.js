@@ -137,7 +137,10 @@ class InventoryScreen {
   get(box, i) {
     if (box === 'inv') return this.gear.inv.s[i];
     if (box === 'chest') return this.chest ? this.chest.slots.s[i] : null;
-    if (box === 'armor') { const id = this.gear.armor[i]; return id ? { id, n: 1 } : null; }
+    if (box === 'armor') {
+      const id = this.gear.armor[i], d = this.gear.armorDur[i];
+      return id ? (d != null ? { id, n: 1, d } : { id, n: 1 }) : null;
+    }
     return null;
   }
 
@@ -145,7 +148,10 @@ class InventoryScreen {
     const v = st && st.n > 0 ? st : null;
     if (box === 'inv') this.gear.inv.s[i] = v;
     else if (box === 'chest' && this.chest) this.chest.slots.s[i] = v;
-    else if (box === 'armor') this.gear.armor[i] = v ? v.id : null;
+    else if (box === 'armor') {
+      this.gear.armor[i] = v ? v.id : null;
+      if (v && v.d != null) this.gear.armorDur[i] = v.d; else delete this.gear.armorDur[i];
+    }
   }
 
   accepts(box, i, id) {
@@ -230,7 +236,7 @@ class InventoryScreen {
     if (box === 'armor' || box === 'chest') {
       left = gear.inv.addStack(st, gear.order(st.id));
     } else if (it.kind === 'gear' && gear.equipSlotFor(st.id)) {
-      gear.armor[gear.equipSlotFor(st.id)] = st.id;
+      this.set('armor', gear.equipSlotFor(st.id), st);
       left = 0;
     } else if (this.chest) {
       left = this.chest.slots.addStack(st);
@@ -350,7 +356,7 @@ class InventoryScreen {
     // Personnage : mannequin entouré de ses emplacements d'équipement
     const eq = (k) => {
       const id = gear.armor[k];
-      const c = id ? this.cell('armor', k, { id, n: 1 })
+      const c = id ? this.cell('armor', k, this.get('armor', k))
         : `<div class="cell ph" data-box="armor" data-i="${k}"><span class="ic">${GEAR_SLOTS[k].icon}</span></div>`;
       return `<div class="eq">${c}<small>${GEAR_SLOTS[k].name}</small></div>`;
     };

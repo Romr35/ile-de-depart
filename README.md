@@ -152,9 +152,10 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
   - Souris : clic = prendre / poser / échanger, clic droit = la moitié / un seul,
     Maj + clic = ranger de l'autre côté, 1-9 sur une case = l'envoyer dans la barre,
     poubelle pour détruire une pile.
-  - **Usure** (`DURABILITY` dans `js/gear.js`) : outils et cannes à pêche ont une barre de vie
-    (50 utilisations pour les rouillés, 80 à 800 selon le palier, 50 à 250 pour les cannes).
-    Chaque coup sur un objet qui demande l'outil en use 1, chaque prise aussi. Prévenu à 15 %,
+  - **Usure** (`DURABILITY` dans `js/gear.js`) : outils, cannes à pêche et armes ont une barre
+    de vie (50 utilisations pour les rouillés, 80 à 800 selon le palier, 50 à 250 pour les cannes,
+    60 à 300 coups pour le corps à corps, 80 à 350 tirs pour les armes à feu). Chaque coup sur
+    un objet qui demande l'outil en use 1, chaque prise, chaque coup d'arme et chaque tir aussi. Prévenu à 15 %,
     puis l'objet casse : il faut le refabriquer.
   - **Fabrication** : avec I, seulement l'essentiel (`BASIC_CRAFT` dans `js/gear.js` : hache et
     pied-de-biche rouillés, pioche en bois, couteau, canne à pêche, cataplasme). Tout le reste
