@@ -28,6 +28,7 @@ import kit
 
 SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources', 'humain_mpfb.blend')
 SKIN_TEX, CLOTH_TEX = 'zr_skin', 'zr_cloth'
+EXTRA_TEX = ('zr_camo', 'zr_plaid')     # tissus à motifs (soldat, bûcheron)
 SKIN_SIZE, CLOTH_SIZE = 2048, 1024
 BODY_TRIS = 5200
 BONES = ('body', 'legL', 'legR', 'armL', 'armR')
@@ -82,6 +83,7 @@ def _pose(rig, v):
     rot('head', Y, v['tilt'])
     rot('head', Z, v['turn'])
     rot('spine02', Y, v['lean'])
+    rot('jaw', X, v.get('jaw', 0))          # bouche ouverte (hurleur)
     # Bras le long du corps (le jeu les lève devant lui), coudes un peu pliés
     for s, sx in (('L', 1), ('R', -1)):
         rot('upperarm01.' + s, Y, 36 * sx)
@@ -133,19 +135,21 @@ def _bucket(name):
     return {'body': 1.0}
 
 
-def _clean_and_weigh(ob, bone_names):
+def _clean_and_weigh(ob, bone_names, mouth=False):
     """Enlève les aides de MPFB (garde les yeux), fait les 5 groupes du jeu
     et les groupes de masques (lèvres, ongles, cuir chevelu, yeux)."""
     gname = {g.index: g.name for g in ob.vertex_groups}
     keep_eye = {'helper-l-eye', 'helper-r-eye'}
+    keep_mouth = {'helper-upper-teeth', 'helper-lower-teeth', 'helper-tongue'} if mouth else set()
     me = ob.data
     out = {n: {} for n in BONES}
-    masks = {n: {} for n in ('m_lips', 'm_nails', 'm_scalp', 'm_eyeball')}
+    masks = {n: {} for n in ('m_lips', 'm_nails', 'm_scalp', 'm_eyeball', 'm_teeth')}
     drop = []
     for v in me.vertices:
         gs = {gname[g.group]: g.weight for g in v.groups if g.weight > 0}
         is_eye = any(n in gs for n in keep_eye)
-        if not is_eye and ('body' not in gs or gs.get('HelperGeometry', 0) > 0 or gs.get('JointCubes', 0) > 0):
+        is_mouth = any(n in gs for n in keep_mouth)
+        if not is_eye and not is_mouth and ('body' not in gs or gs.get('HelperGeometry', 0) > 0 or gs.get('JointCubes', 0) > 0):
             drop.append(v.index)
             continue
         acc = {}
@@ -163,6 +167,7 @@ def _clean_and_weigh(ob, bone_names):
         masks['m_nails'][v.index] = max(gs.get('fingernails', 0.0), gs.get('toenails', 0.0))
         masks['m_scalp'][v.index] = gs.get('scalp', 0.0)
         masks['m_eyeball'][v.index] = 1.0 if is_eye else 0.0
+        masks['m_teeth'][v.index] = (0.5 if 'helper-tongue' in gs else 1.0) if is_mouth else 0.0
     ob.vertex_groups.clear()
     for name, d in list(out.items()) + list(masks.items()):
         g = ob.vertex_groups.new(name=name)
@@ -238,7 +243,7 @@ def _masks(ob, J):
         'neck': J['neck01'][0].lerp(J['neck01'][1], 0.5),
         'fore': J['lowerarm01.R'][0].lerp(J['lowerarm01.R'][1], 0.55),
         'chest': J['spine02'][1] + Vector((0.06, 0, 0)),
-        'thigh': J['upperleg02.L'][0],
+        'thigh': J['upperleg02.L'][0] + Vector((0.07, -0.01, -0.03)),   # côté extérieur
         'shoulder': J['shoulder01.L'][1],
         'calf': J['lowerleg02.R'][0],
         'belly': J['spine04'][1] + Vector((-0.05, 0, 0)),
@@ -396,6 +401,27 @@ def _nodes(kind, img):
         weave = ramp(noise_fac(260, 2, 0.4), [(0.35, col('#bdb9b0')), (0.65, col('#e2ded5'))])
         folds = ramp(noise_fac(5, 3, 0.5, 0.6), [(0.35, col('#8f8b84')), (0.65, (1, 1, 1, 1))])
         base = mix(weave, folds, 1.0, 'MULTIPLY')
+        if kind == 'camo':        # camouflage forêt (soldat)
+            pat = ramp(noise_fac(5, 2, 0.5, 0.3), [(0.42, col('#6b6a4c')), (0.43, col('#4a5233'))])
+            pat = mix(pat, col('#3d3326'), ramp(noise_fac(6.5, 2, 0.5, 0.3), [(0.55, (0, 0, 0, 1)), (0.56, (1, 1, 1, 1))]))
+            pat = mix(pat, col('#23241c'), ramp(noise_fac(8, 2, 0.5, 0.3), [(0.6, (0, 0, 0, 1)), (0.61, (1, 1, 1, 1))]))
+            base = mix(base, pat, 1.0, 'MULTIPLY')
+        elif kind == 'plaid':     # chemise à carreaux rouge et noire (bûcheron)
+            uv = N('ShaderNodeTexCoord').outputs['UV']
+
+            def bands(direction, scale, lo, hi):
+                wv = N('ShaderNodeTexWave')
+                wv.wave_type = 'BANDS'
+                wv.bands_direction = direction
+                wv.inputs['Scale'].default_value = scale
+                L(uv, wv.inputs['Vector'])
+                return ramp(wv.outputs['Fac'], [(lo, (0, 0, 0, 1)), (hi, (1, 1, 1, 1))])
+            bx, by = bands('X', 55, 0.62, 0.66), bands('Y', 55, 0.62, 0.66)
+            pat = mix(col('#9a1f1a'), col('#3a0e0c'), math_('MAXIMUM', bx, by))
+            pat = mix(pat, col('#140808'), math_('MULTIPLY', bx, by))
+            thin = math_('MAXIMUM', bands('X', 110, 0.95, 0.97), bands('Y', 110, 0.95, 0.97))
+            pat = mix(pat, col('#c9a27a'), math_('MULTIPLY', thin, 0.6))
+            base = mix(base, pat, 1.0, 'MULTIPLY')
         # Crasse et terre
         dmask = math_('MULTIPLY', dirt, ramp(noise_fac(8, 5, 0.65), [(0.3, (0.3, 0.3, 0.3, 1)), (0.7, (1, 1, 1, 1))]))
         base = mix(base, col('#6e604b'), math_('MULTIPLY', dmask, 0.75))
@@ -421,8 +447,9 @@ def _bake(ob, kind, name, size):
     bm = bmesh.new()
     bm.from_mesh(me)
     eyeb = _group_values(tmp, 'm_eyeball')
+    teeth = _group_values(tmp, 'm_teeth')
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.verts[i] for i, w in enumerate(eyeb) if w > 0.5], context='VERTS')
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i, w in enumerate(eyeb) if w > 0.5 or teeth[i] > 0.2], context='VERTS')
     bm.to_mesh(me)
     bm.free()
     me.materials.clear()
@@ -452,6 +479,40 @@ def _bake(ob, kind, name, size):
 # ------------------------------------------------------------
 #  5. Vêtements déchirés
 # ------------------------------------------------------------
+def _shape(ob, J, kind):
+    """Corps gros (gonflé) ou maigre (coureur, hurleur) : on pousse la peau le long des normales."""
+    if kind == 'normal':
+        return
+    W = _weights_of(ob)
+    teeth = _group_values(ob, 'm_teeth')
+    eyeb = _group_values(ob, 'm_eyeball')
+    neck = J['neck01'][0].z
+    wrist = J['wrist.L'][0].z
+    ankle = J['foot.L'][0].z
+    bz = J['spine03'][0].z
+    hz = J['upperleg01.L'][0].z
+    me = ob.data
+    for v in me.vertices:
+        if teeth[v.index] > 0 or eyeb[v.index] > 0:
+            continue
+        p, n = v.co, v.normal
+        w = W[v.index]
+        arm = w.get('armL', 0) + w.get('armR', 0)
+        f = 1.0 - _smooth(neck - 0.02, neck + 0.04, p.z)          # pas la tête
+        if arm > 0.5:
+            f *= _smooth(wrist + 0.0, wrist + 0.06, p.z)        # pas les mains
+        f *= _smooth(ankle + 0.0, ankle + 0.07, p.z)            # pas les pieds
+        front = 1.0 if n.y < -0.1 else 0.35
+        belly = math.exp(-((p.x / 0.15) ** 2 + ((p.z - bz) / 0.15) ** 2)) * front
+        hips = math.exp(-(((p.z - hz) / 0.12) ** 2)) * (1 - arm)
+        if kind == 'fat':
+            d = f * (0.02 + 0.01 * hips) + 0.12 * belly * f
+        else:
+            d = -f * 0.0055 - 0.012 * belly * f
+        v.co += n * d
+    me.update()
+
+
 def _weights_of(ob):
     gi = {ob.vertex_groups[n].index: n for n in BONES}
     W = []
@@ -508,50 +569,118 @@ def _shell(body, J, W, pick, offset, mat, tear, seed, smooth=0):
     return ob if len(me.polygons) else None
 
 
+def _outfit(v):
+    """Tenue : liste de (pièce, réglages). Les anciennes clés shirt / pants / shoes restent valables."""
+    if 'outfit' in v:
+        return v['outfit']
+    out = []
+    if v.get('shirt'):
+        out.append(('shirt', dict(sleeve=v['shirt'])))
+    out.append(('pants', dict(hem=v.get('pants', 'long'))))
+    if v.get('shoes', True):
+        out.append(('shoes', {}))
+    return out
+
+
 def _clothes(body, J, v):
     W = _weights_of(body)
+    scalp = _group_values(body, 'm_scalp')
     z = lambda n, i=0: J[n][i].z
     waist = z('spine04') - 0.01
+    belly = z('spine03')
+    chest = z('spine02')
     neck = z('neck01')
+    crotch = z('upperleg01.L') - 0.06
     knee = z('lowerleg01.L')
     ankle = z('foot.L') + 0.015
     shoulder = z('upperarm01.L')
     elbow = z('lowerarm01.L')
     wrist = z('wrist.L')
+    eye = z('eye.L')
     sv = Vector((v['seed'], 0, 0))
     rag = lambda c, amp, sc=22: amp * noise.noise(c * sc + sv)
     arm = lambda w: w.get('armL', 0) + w.get('armR', 0)
     leg = lambda w: w.get('legL', 0) + w.get('legR', 0)
+    tear = v['tear']
     parts = []
 
-    shirt = v.get('shirt')
-    if shirt:
-        sleeve = {'tee': elbow + 0.03, 'long': wrist + 0.02, 'vest': shoulder + 0.02}[shirt]
-
-        def pick_shirt(f, c, w):
-            if c.z < waist - 0.05 + rag(c, 0.025) or c.z > neck - 0.015:
-                return False
-            front = f.normal.y < -0.4 and abs(c.x) < 0.07
-            if front and c.z > neck - 0.035 - (0.04 if shirt == 'vest' else 0) + rag(c, 0.012, 40):
-                return False                                    # encolure
-            if arm(w) > 0.5:
-                return c.z > sleeve + rag(c, 0.02)
-            return True
-        parts.append(_shell(body, J, W, pick_shirt, 0.0065, 'zr_cloth', v['tear'], v['seed']))
-
-    pants = v.get('pants', 'long')
-    hem = {'long': ankle + 0.02, 'torn': knee - 0.12, 'shorts': knee + 0.06}[pants]
-
-    def pick_pants(f, c, w):
-        if arm(w) > 0.3 or c.z > waist + 0.012:
+    def torso(f, c, w, top=neck - 0.015, bottom=waist - 0.05, neckline=0.035, ragged=0.025):
+        """Faces du tronc (sans les bras) entre bottom et top, encolure devant."""
+        if arm(w) > 0.5 or c.z < bottom + rag(c, ragged) or c.z > top:
             return False
-        return c.z > hem + rag(c, 0.03 if pants != 'long' else 0.012)
-    parts.append(_shell(body, J, W, pick_pants, 0.0045, 'zr_cloth2', v['tear'] * 0.6, v['seed'] + 5))
+        front = f.normal.y < -0.4 and abs(c.x) < 0.07
+        return not (front and c.z > neck - neckline + rag(c, 0.012, 40))
 
-    if v.get('shoes', True):
-        def pick_shoes(f, c, w):
-            return leg(w) > 0.5 and c.z < ankle + 0.01
-        parts.append(_shell(body, J, W, pick_shoes, 0.014, 'zr_shoe', 0.0, 0, smooth=6))
+    for kind, o in _outfit(v):
+        mat = o.get('mat')
+        if kind in ('shirt', 'coat'):
+            sleeve = {'tee': elbow + 0.03, 'long': wrist + 0.02, 'vest': shoulder + 0.02}[o.get('sleeve', 'long')]
+            hem = o.get('hem', waist - 0.05)
+            if kind == 'coat':
+                hem = knee + 0.08
+            neckline = 0.075 if o.get('sleeve') == 'vest' else 0.035
+
+            def pick(f, c, w, sleeve=sleeve, hem=hem, neckline=neckline, coat=kind == 'coat'):
+                if arm(w) > 0.5:
+                    return neck - 0.015 > c.z > sleeve + rag(c, 0.02)
+                if coat and leg(w) > 0.5:
+                    return crotch + 0.02 > c.z > hem + rag(c, 0.02)
+                return torso(f, c, w, bottom=hem, neckline=neckline)
+            off = 0.009 if kind == 'coat' else 0.0065
+            parts.append(_shell(body, J, W, pick, off, mat or 'zr_cloth', o.get('tear', tear), v['seed']))
+        elif kind == 'pants':
+            hem = {'long': ankle + 0.02, 'torn': knee - 0.12, 'shorts': knee + 0.06}[o.get('hem', 'long')]
+
+            def pick(f, c, w, hem=hem, h=o.get('hem', 'long')):
+                if arm(w) > 0.3 or c.z > waist + 0.012:
+                    return False
+                return c.z > hem + rag(c, 0.03 if h != 'long' else 0.012)
+            parts.append(_shell(body, J, W, pick, 0.0045, mat or 'zr_cloth2', o.get('tear', tear * 0.6), v['seed'] + 5))
+        elif kind in ('shoes', 'boots'):
+            top = ankle + (0.10 if kind == 'boots' else 0.01)
+
+            def pick(f, c, w, top=top):
+                return leg(w) > 0.5 and c.z < top
+            parts.append(_shell(body, J, W, pick, 0.014, mat or 'zr_shoe', 0.0, 0, smooth=6))
+        elif kind == 'vest':          # gilet (haute visibilité, gilet pare-balles…) par-dessus la chemise
+            top = neck - o.get('low', 0.05)
+
+            def pick(f, c, w, top=top):
+                return torso(f, c, w, top=top, bottom=waist - 0.03, neckline=0.09, ragged=0.004)
+            parts.append(_shell(body, J, W, pick, o.get('off', 0.014), mat, o.get('tear', 0.0), v['seed'] + 9,
+                                smooth=o.get('smooth', 1)))
+            if o.get('bands'):        # bandes réfléchissantes
+                zs = (belly - 0.015, chest - 0.01)
+
+                def pick_b(f, c, w, top=top, zs=zs):
+                    return torso(f, c, w, top=top, bottom=waist - 0.03, neckline=0.09, ragged=0.004)                         and any(abs(c.z - q) < 0.013 for q in zs)
+                parts.append(_shell(body, J, W, pick_b, o.get('off', 0.014) + 0.0015, o['bands'], 0.0, 0,
+                                    smooth=o.get('smooth', 1)))
+        elif kind == 'apron':
+            def pick(f, c, w):
+                return arm(w) < 0.3 and f.normal.y < -0.3 and abs(c.x) < 0.14 and crotch - 0.14 < c.z < chest + 0.03
+            parts.append(_shell(body, J, W, pick, 0.012, mat, tear * 0.5, v['seed'] + 3))
+        elif kind == 'strap':         # bandoulière (épaule droite -> hanche gauche)
+            p0 = Vector((J['upperarm01.L'][0].x - 0.05, 0, shoulder + 0.03))
+            d = Vector((-0.32, 0, -0.42)).normalized()
+
+            def pick(f, c, w):
+                if arm(w) > 0.3 or not (waist - 0.04 < c.z < shoulder + 0.06):
+                    return False
+                q = Vector((c.x, 0, c.z)) - p0
+                return (q - d * q.dot(d)).length < 0.022
+            parts.append(_shell(body, J, W, pick, 0.016, mat, 0.0, 0, smooth=1))
+        elif kind == 'hat':           # casque, casque de chantier, bonnet
+            k = o.get('kind', 'helmet')
+            low = {'helmet': 0.02, 'hard': 0.03, 'beanie': 0.03}[k]
+            off = {'helmet': 0.024, 'hard': 0.028, 'beanie': 0.009}[k]
+
+            def pick(f, c, w, low=low):
+                sc = sum(scalp[x.index] for x in f.verts) / len(f.verts)
+                if c.z < eye + low:
+                    return False
+                return sc > 0.3 or (f.normal.y > 0.2 and c.z > eye - 0.01 and c.z > neck + 0.06)
+            parts.append(_shell(body, J, W, pick, off, mat, 0.0, 0, smooth=3 if k != 'beanie' else 1))
     return [p for p in parts if p]
 
 
@@ -602,13 +731,16 @@ def build(name, variant):
     body, rig = _load()
     _pose(rig, v)
     ob, joints, bone_names = _bake_pose(body, rig)
-    _clean_and_weigh(ob, bone_names)
+    _clean_and_weigh(ob, bone_names, mouth=v.get('jaw', 0) > 0)
     J = _normalize(ob, joints, v['height'])
     ob.data.update()
-    if not _baked:      # masques et peinture sur le maillage complet (bords nets)
+    have = all(os.path.exists(os.path.join(kit.TEX_DIR, t + '.png')) for t in (SKIN_TEX, CLOTH_TEX) + EXTRA_TEX)
+    if not _baked and (v.get('jaw', 0) == 0 or not have):   # masques + peinture sur le maillage complet
         _masks(ob, J)
         _bake(ob, 'skin', SKIN_TEX, SKIN_SIZE)
         _bake(ob, 'cloth', CLOTH_TEX, CLOTH_SIZE)
+        for t in EXTRA_TEX:
+            _bake(ob, t[3:], t, CLOTH_SIZE)
         _baked = True
     for a in list(ob.data.color_attributes):
         ob.data.color_attributes.remove(a)
@@ -617,18 +749,24 @@ def build(name, variant):
         _apply_decimate(ob, BODY_TRIS / tris)
     ob.data.update()
     _masks_light(ob, J)
+    _shape(ob, J, v.get('body', 'normal'))
     # Matériaux : peau + yeux
     me = ob.data
     me.materials.clear()
     me.materials.append(kit.material('zr_zskin'))
     me.materials.append(kit.material('zr_eye'))
+    me.materials.append(kit.material('zr_teeth'))
+    me.materials.append(kit.material('zr_mouth'))
     eyeb = _group_values(ob, 'm_eyeball')
+    teeth = _group_values(ob, 'm_teeth')
     for p in me.polygons:
         p.use_smooth = True
-        p.material_index = 1 if sum(eyeb[i] for i in p.vertices) / len(p.vertices) > 0.5 else 0
+        k = len(p.vertices)
+        t = sum(teeth[i] for i in p.vertices) / k
+        p.material_index = 1 if sum(eyeb[i] for i in p.vertices) / k > 0.5 else 2 if t > 0.75 else 3 if t > 0.2 else 0
     parts = [ob] + _clothes(ob, J, v)
     for p in parts:
-        for n in ('m_lips', 'm_nails', 'm_scalp', 'm_eyeball'):
+        for n in ('m_lips', 'm_nails', 'm_scalp', 'm_eyeball', 'm_teeth'):
             g = p.vertex_groups.get(n)
             if g:
                 p.vertex_groups.remove(g)

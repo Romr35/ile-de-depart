@@ -5,7 +5,7 @@
 class Player {
   // colors (facultatif) = { jacket, mask } : couleurs du survivant (coop)
   // kind = 'survivor' (défaut) ou 'zombie'
-  constructor(x, y, colors, kind) {
+  constructor(x, y, colors, kind, look = null) {
     this.x = x;
     this.y = y;
     this.hitbox = { w: 18, h: 18 };  // zone de collision (vue de dessus)
@@ -18,7 +18,7 @@ class Player {
     this.heldT = 0;                  // temps restant avec l'arme en main
     this.aimT = 0;                   // temps restant bras tendus (tir)
     this.inventory = { wood: 0, scrap: 0 };
-    this.model = this.buildModel(colors, kind);
+    this.model = this.buildModel(colors, kind, look);
     this.baseHeld = 'axe';           // objet porté quand on ne fait rien de spécial
   }
 
@@ -114,10 +114,12 @@ class Player {
   // ---------- Modèle 3D ----------
   // kind = 'survivor' (PNJ), 'soldier' (joueurs) ou 'zombie'.
   // Modèle Blender si chargé, sinon survivant en blocs.
-  buildModel(colors = {}, kind = 'survivor') {
+  // look (zombies) : ancienne vie ou type, voir ZOMBIE_LOOKS.looks.
+  buildModel(colors = {}, kind = 'survivor', look = null) {
     if (kind === 'zombie') {
       const v = ZOMBIE_LOOKS;
-      const list = v.models.some((n) => Models.has(n)) ? v.models.filter((n) => Models.has(n)) : v.fallback;
+      const own = ((look && v.looks[look]) || []).filter((n) => Models.has(n));
+      const list = own.length ? own : v.models.some((n) => Models.has(n)) ? v.models.filter((n) => Models.has(n)) : v.fallback;
       const name = list[Math.floor(Math.random() * list.length)];
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
       if (Models.has(name)) return this.buildGlbModel(name, { zskin: pick(v.skin), cloth: pick(v.cloth), cloth2: pick(v.cloth2) }, true);
@@ -361,6 +363,19 @@ const ZOMBIE_LOOKS = {
   // Zombies réalistes (humain MPFB, blender/zombie_mpfb.py) ; anciens modèles si absents
   models: ['zombie_r1', 'zombie_r2', 'zombie_r3', 'zombie_r4'],
   fallback: ['zombie_a', 'zombie_b', 'zombie_c', 'zombie_d'],
+  // Modèles propres à un type (ZOMBIE_TYPES) ou à une ancienne vie (ZOMBIE_LIVES)
+  looks: {
+    runner: ['zombie_run1', 'zombie_run2'],
+    bloater: ['zombie_fat1', 'zombie_fat2'],
+    screamer: ['zombie_scream1', 'zombie_scream2'],
+    police: ['zombie_police'],
+    soldier: ['zombie_soldier'],
+    postman: ['zombie_postman'],
+    doctor: ['zombie_doctor'],
+    cook: ['zombie_cook'],
+    worker: ['zombie_worker'],
+    lumberjack: ['zombie_lumberjack'],
+  },
   skin: ['#c9cfc0', '#b9b2a6', '#aebc9e', '#d2c4b2', '#9fae98'],
   cloth: ['#4a4f5a', '#5a4a3a', '#3e4a3a', '#6a5a4a', '#5a3a3a', '#7a7468'],
   cloth2: ['#3a3a44', '#2e2a26', '#45403a', '#3a3328'],

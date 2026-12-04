@@ -57,9 +57,13 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
   le soldat du joueur (généré par l'IA Hunyuan3D-2 : cagoule, gilet porte-plaques, camouflage
   urbain, brassard à la couleur du joueur en coop, habillé sur un squelette avec genoux, coudes,
   buste et tête : course, repos qui respire, coup de hache et visée animés en douceur), survivants,
-  zombies réalistes (4 variantes faites depuis un humain MPFB de `blender/sources/humain_mpfb.blend`
+  zombies réalistes (17 modèles faits depuis un humain MPFB de `blender/sources/humain_mpfb.blend`
   par `blender/zombie_mpfb.py` : dos voûté, yeux laiteux, peau morte avec veines, bleus et morsures
-  peints par Cycles, vêtements déchirés et tachés de sang, habillés sur legL/legR/body/armL/armR), animaux, arbres, rochers, épaves, base, meubles, armes, ponton…
+  peints par Cycles, vêtements déchirés et tachés de sang, habillés sur legL/legR/body/armL/armR ;
+  un modèle par type — coureur maigre, gonflé au gros ventre, hurleur bouche ouverte, policier et
+  soldat casqués avec gilet pare-balles — et par ancienne vie : facteur et sa sacoche, médecin en
+  blouse, cuisinier en tablier, ouvrier en gilet orange et casque de chantier, bûcheron en chemise à
+  carreaux et bonnet ; l'ancienne vie dépend du numéro du zombie, pareil en coop), animaux, arbres, rochers, épaves, base, meubles, armes, ponton…
   et les textures du sol. Personnage animé (marche, coup de hache), avec collisions.
 - **Monde post-apocalyptique** : terre morte, eau toxique, ciel orangé, brume et cendres qui tombent (réglages dans `js/atmosphere.js`).
 - **7 ressources** (réglages : `RESOURCES` et `OBJ_INFO` dans `js/world.js`) :

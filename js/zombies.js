@@ -68,7 +68,18 @@ const ZOMBIE_LIVES = {
   police:     { name: 'policier zombie',   ammo: [3, 8] },
   soldier:    { name: 'soldat zombie',     ammo: [6, 14], res: { metal: [1, 2] } },
 };
-const ZOMBIE_LIFE_CHANCE = 0.45;   // part des zombies ordinaires qui ont une ancienne vie reconnaissable
+const ZOMBIE_LIFE_CHANCE = 0.6;    // part des rôdeurs et coureurs qui ont une ancienne vie reconnaissable
+const ZOMBIE_LIFE_KEYS = ['postman', 'doctor', 'cook', 'worker', 'lumberjack'];
+
+// Ancienne vie : décidée par le numéro du zombie, donc la même chez l'hôte et les invités
+// (son modèle 3D en dépend : tenue de facteur, blouse de médecin…).
+function zombieLifeFor(id, type) {
+  const h = (((id + 1) * 2654435761) >>> 0) / 4294967296;     // 0..1, fixe pour ce numéro
+  if (type === 'armored') return h < 0.5 ? 'police' : 'soldier';
+  if (type !== 'walker' && type !== 'runner') return null;     // gonflés et hurleurs : leur propre allure
+  if (h >= ZOMBIE_LIFE_CHANCE) return null;
+  return ZOMBIE_LIFE_KEYS[Math.floor((h / ZOMBIE_LIFE_CHANCE) * ZOMBIE_LIFE_KEYS.length)];
+}
 
 // Lettres jamais distribuées (trouvées sur les facteurs)
 // Histoire par l'environnement : journaux intimes et dessins d'enfants (ruines, lieux à fouiller)
@@ -242,7 +253,10 @@ class Zombie {
     this.kind = ZOMBIE_TYPES[this.type];
     this.hp = ZOMBIE.hp * this.kind.hp;
     this.screamCd = 0;
-    this.body = new Player(0, 0, ZOMBIE.colors, 'zombie');   // même squelette que le joueur
+    this.baseLife = zombieLifeFor(id, this.type);
+    this.life = this.baseLife;
+    // même squelette que le joueur ; modèle selon l'ancienne vie, sinon selon le type
+    this.body = new Player(0, 0, ZOMBIE.colors, 'zombie', this.baseLife || this.type);
     this.model = this.body.model;
     if (this.kind.tint) {
       this.model.traverse((o) => {
@@ -272,12 +286,7 @@ class Zombie {
   get y() { return this.body.y; }
 
   spawn(x, y) {
-    // Ancienne vie (hôte ou solo ; les invités ne la connaissent pas, seul le butin compte)
-    if (this.type === 'armored') this.life = Math.random() < 0.5 ? 'police' : 'soldier';
-    else if (Math.random() < ZOMBIE_LIFE_CHANCE) {
-      const keys = ['postman', 'doctor', 'cook', 'worker', 'lumberjack'];
-      this.life = keys[Math.floor(Math.random() * keys.length)];
-    } else this.life = null;
+    this.life = this.baseLife;     // ancienne vie (fixe, voir zombieLifeFor)
     this.alive = true;
     this.dying = 0;
     this.maxHp = Math.round(ZOMBIE.hp * this.kind.hp * (this.evo || 1));   // evo : renfort selon le jour (hôte)

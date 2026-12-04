@@ -10,7 +10,7 @@ et testé dans le jeu. Arrêt à 99 % de la limite des 5 heures, reprise après.
 
 ## Lot 1 — Zombies et danger
 - [x] **Bruit** : tirer (13 à 18 cases), taper sur de la tôle ou de la pierre (5), couper du bois (3) attire les zombies, qui viennent voir (`ZOMBIE.noise`, `Horde.noise`, coop : message `noise`). Testé. Reste à brancher : vitres, générateur (quand ils existeront) et la pluie (`game.noiseMul`, lot 4). Dans la 0.13.0.
-- [x] **Zombies réalistes** : 4 modèles faits depuis un humain MPFB dans Blender (`blender/zombie_mpfb.py`), peau et vêtements peints, déchirés. Les types spéciaux gardent une légère teinte. Dans la 0.31.0.
+- [x] **Zombies réalistes** : 4 modèles faits depuis un humain MPFB dans Blender (`blender/zombie_mpfb.py`), peau et vêtements peints, déchirés. Les types spéciaux gardent une légère teinte. Dans la 0.31.0. En 0.32.0 : 17 modèles, un par type (coureur maigre, gonflé, hurleur bouche ouverte, policier, soldat) et par ancienne vie (facteur, médecin, cuisinier, ouvrier, bûcheron) ; l'ancienne vie est fixée par le numéro du zombie (même modèle chez les invités).
 - [x] **Variantes** (`ZOMBIE_TYPES`) : coureurs (plus rapides, encore plus la nuit), gonflés (nuage toxique en mourant, peut infecter), hurleurs (appellent la horde en te voyant), en armure (2,5× PV). Testé, dans la 0.13.0.
 - [x] **Traces de leur vie** (`ZOMBIE_LIVES`) : facteur (lettres à lire), médecin (cataplasmes, antidote), cuisinier (plats), ouvrier (ferraille, métal), bûcheron (bois), policier et soldat (balles). Le nom s'affiche sur la cible. Testé.
 - [x] **Évolution dans le temps** (`ZOMBIE.evolve`) : 1 jour de survie = 10 min de jeu ; chaque jour +8 % PV (max ×2,5), +3 % vitesse (max ×1,4), +3 zombies (max +30, en groupes). « Jour N » dans le HUD. Testé.

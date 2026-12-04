@@ -60,11 +60,24 @@
   "zombie_a",
   "zombie_b",
   "zombie_c",
+  "zombie_cook",
   "zombie_d",
+  "zombie_doctor",
+  "zombie_fat1",
+  "zombie_fat2",
+  "zombie_lumberjack",
+  "zombie_police",
+  "zombie_postman",
   "zombie_r1",
   "zombie_r2",
   "zombie_r3",
-  "zombie_r4"
+  "zombie_r4",
+  "zombie_run1",
+  "zombie_run2",
+  "zombie_scream1",
+  "zombie_scream2",
+  "zombie_soldier",
+  "zombie_worker"
  ],
  "materials": {
   "wood": {
@@ -447,6 +460,102 @@
    "color": "#d6d2b8",
    "rough": 0.15,
    "glow": "#2e2a18"
+  },
+  "zr_teeth": {
+   "color": "#b3a77f",
+   "rough": 0.4
+  },
+  "zr_mouth": {
+   "color": "#3a1414",
+   "rough": 0.5
+  },
+  "zr_white": {
+   "tex": "zr_cloth",
+   "color": "#e6e3da",
+   "rough": 0.9,
+   "atlas": true
+  },
+  "zr_navy": {
+   "tex": "zr_cloth",
+   "color": "#2b3550",
+   "rough": 0.9,
+   "atlas": true
+  },
+  "zr_sky": {
+   "tex": "zr_cloth",
+   "color": "#9db3d0",
+   "rough": 0.9,
+   "atlas": true
+  },
+  "zr_jeans": {
+   "tex": "zr_cloth",
+   "color": "#4a5f85",
+   "rough": 0.95,
+   "atlas": true
+  },
+  "zr_check": {
+   "tex": "zr_cloth",
+   "color": "#6d6d6d",
+   "rough": 0.9,
+   "atlas": true
+  },
+  "zr_hivis": {
+   "tex": "zr_cloth",
+   "color": "#ff7a1a",
+   "rough": 0.7,
+   "atlas": true,
+   "glow": "#3a1400"
+  },
+  "zr_reflect": {
+   "color": "#d9dbd6",
+   "rough": 0.25,
+   "metal": 0.2
+  },
+  "zr_black": {
+   "tex": "zr_cloth",
+   "color": "#2a2b2e",
+   "rough": 0.6,
+   "atlas": true
+  },
+  "zr_olive": {
+   "tex": "zr_cloth",
+   "color": "#5d6644",
+   "rough": 0.8,
+   "atlas": true
+  },
+  "zr_camo": {
+   "tex": "zr_camo",
+   "color": "#ffffff",
+   "rough": 0.9,
+   "atlas": true
+  },
+  "zr_plaid": {
+   "tex": "zr_plaid",
+   "color": "#ffffff",
+   "rough": 0.95,
+   "atlas": true
+  },
+  "zr_yellow": {
+   "color": "#e0b81c",
+   "rough": 0.35
+  },
+  "zr_beanie": {
+   "tex": "zr_cloth",
+   "color": "#3d4a36",
+   "rough": 0.95,
+   "atlas": true
+  },
+  "zr_leather": {
+   "tex": "zr_cloth",
+   "color": "#5a3c26",
+   "rough": 0.6,
+   "atlas": true
+  },
+  "zr_boot": {
+   "tex": "zr_cloth",
+   "color": "#2b2621",
+   "rough": 0.6,
+   "atlas": true
   },
   "fur": {
    "tex": "fur",

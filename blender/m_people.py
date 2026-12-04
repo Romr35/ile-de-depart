@@ -128,6 +128,46 @@ ZOMBIES_R = {
     'zombie_r2': dict(shirt='long', pants='torn', hunch=1.4, tilt=-12, turn=8, lean=-4, limp=6, seed=2, tear=0.2, height=1.22),
     'zombie_r3': dict(shirt='vest', pants='long', shoes=False, hunch=0.8, tilt=5, turn=12, lean=5, seed=3, tear=0.1, height=1.27),
     'zombie_r4': dict(shirt='tee', pants='shorts', hunch=1.2, tilt=-6, turn=-10, limp=-5, seed=4, tear=0.25, height=1.24),
+    # Coureurs : maigres, très déchirés
+    'zombie_run1': dict(body='thin', shirt='tee', pants='torn', shoes=False, hunch=0.7, tilt=7, turn=5, seed=11,
+                        tear=0.3, height=1.26),
+    'zombie_run2': dict(body='thin', shirt='vest', pants='long', hunch=0.9, tilt=-8, turn=-7, lean=3, seed=12,
+                        tear=0.28, height=1.23),
+    # Gonflés : ventre énorme, t-shirt trop court
+    'zombie_fat1': dict(body='fat', outfit=[('shirt', dict(sleeve='tee', hem=0.80)), ('pants', dict(hem='long')),
+                                            ('shoes', {})], hunch=0.6, tilt=10, seed=21, tear=0.05, height=1.22),
+    'zombie_fat2': dict(body='fat', outfit=[('shirt', dict(sleeve='vest', hem=0.80)), ('pants', dict(hem='shorts'))],
+                        hunch=0.5, tilt=-8, turn=8, limp=4, seed=22, tear=0.06, height=1.21),
+    # Hurleurs : maigres, bouche grande ouverte, tête levée
+    'zombie_scream1': dict(body='thin', jaw=32, shirt='long', pants='torn', hunch=0.6, tilt=6, seed=31, tear=0.22),
+    'zombie_scream2': dict(body='thin', jaw=34, shirt='tee', pants='long', shoes=False, hunch=0.8, tilt=-10, turn=6,
+                           seed=32, tear=0.24, height=1.27),
+    # En armure : policier et soldat
+    'zombie_police': dict(outfit=[('shirt', dict(sleeve='long', mat='zr_navy', tear=0.08)),
+                                  ('pants', dict(mat='zr_navy', tear=0.05)), ('boots', dict(mat='zr_boot')),
+                                  ('vest', dict(mat='zr_black', off=0.022, smooth=2)),
+                                  ('hat', dict(kind='helmet', mat='zr_black'))], hunch=0.9, tilt=5, seed=41, height=1.27),
+    'zombie_soldier': dict(outfit=[('shirt', dict(sleeve='long', mat='zr_camo', tear=0.08)),
+                                   ('pants', dict(mat='zr_camo', tear=0.05)), ('boots', dict(mat='zr_boot')),
+                                   ('vest', dict(mat='zr_olive', off=0.022, smooth=2)),
+                                   ('hat', dict(kind='helmet', mat='zr_olive'))], hunch=1.0, tilt=-6, turn=6, seed=42,
+                           height=1.28),
+    # Anciennes vies (butin : voir ZOMBIE_LIVES dans js/zombies.js)
+    'zombie_postman': dict(outfit=[('shirt', dict(sleeve='tee', mat='zr_sky')), ('pants', dict(mat='zr_navy')),
+                                   ('shoes', {}), ('strap', dict(mat='zr_leather'))], tilt=8, seed=51, tear=0.1),
+    'zombie_doctor': dict(outfit=[('shirt', dict(sleeve='tee', mat='zr_sky')), ('pants', dict(mat='zr_navy')),
+                                  ('shoes', {}), ('coat', dict(sleeve='long', mat='zr_white'))],
+                          hunch=1.1, tilt=-7, seed=52, tear=0.12),
+    'zombie_cook': dict(outfit=[('shirt', dict(sleeve='tee', mat='zr_white')), ('pants', dict(mat='zr_check')),
+                                ('shoes', {}), ('apron', dict(mat='zr_black'))], tilt=6, turn=-8, seed=53, tear=0.1,
+                        height=1.23),
+    'zombie_worker': dict(outfit=[('shirt', dict(sleeve='tee')), ('pants', dict(mat='zr_jeans')),
+                                  ('boots', dict(mat='zr_boot')),
+                                  ('vest', dict(mat='zr_hivis', bands='zr_reflect', low=0.07, off=0.011)),
+                                  ('hat', dict(kind='hard', mat='zr_yellow'))], tilt=-5, seed=54, tear=0.12),
+    'zombie_lumberjack': dict(outfit=[('shirt', dict(sleeve='long', mat='zr_plaid')), ('pants', dict(mat='zr_jeans')),
+                                      ('boots', dict(mat='zr_boot')), ('hat', dict(kind='beanie', mat='zr_beanie'))],
+                              hunch=1.1, tilt=8, turn=-6, seed=55, tear=0.12, height=1.28),
 }
 
 
