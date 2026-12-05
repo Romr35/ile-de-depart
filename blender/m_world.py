@@ -7,22 +7,64 @@ import math, random
 from kit import model, box, gbox, cyl, tube, ico, skin, prism, join, rough, decimate
 
 
+# ---------- Générateur d'arbres morts ----------
+#  Un squelette qui pousse : le tronc monte en se tordant, se divise en branches (3 niveaux),
+#  certaines cassées net ; des racines s'étalent au pied. Habillé ensuite par skin() (écorce).
+def dead_tree_skeleton(seed=1, height=1.0, spread=1.0):
+    from mathutils import Vector
+    rnd = random.Random(seed)
+    pts, edges, radii = [], [], []
+
+    def add(p, r, parent):
+        pts.append(tuple(p))
+        radii.append(r)
+        i = len(pts) - 1
+        if parent is not None:
+            edges.append((parent, i))
+        return i
+
+    def grow(p, i, d, length, r0, depth):
+        n = max(2, int(length / (0.11 if depth == 0 else 0.08)))
+        broken = depth > 0 and rnd.random() < 0.3           # branche cassée : bout épais et net
+        up = (0.3, 0.22, 0.12, 0.05)[min(depth, 3)]
+        for s in range(1, n + 1):
+            t = s / n
+            jit = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.6, 0.6)))
+            d = (d + jit * (0.22 if depth == 0 else 0.3) + Vector((0, 0, up))).normalized()
+            p = p + d * (length / n)
+            r = r0 * (1 - (0.55 if broken else 0.82) * t) + 0.004
+            i = add(p, r, i)
+            if depth >= 3 or s == n:
+                continue
+            chance = (0.0 if t < 0.35 else 0.8) if depth == 0 else (0.6 if depth == 1 else 0.4)
+            if rnd.random() < chance:
+                a = rnd.random() * math.tau
+                side = Vector((math.cos(a), math.sin(a), 0))
+                cd = (side * spread + d * 0.5 + Vector((0, 0, 0.45 - depth * 0.15))).normalized()
+                cl = length * (0.62 - 0.12 * depth) * (1 - t * 0.35) * rnd.uniform(0.75, 1.2)
+                grow(p, i, cd, cl, r * rnd.uniform(0.55, 0.72), depth + 1)
+        return i
+
+    root = add(Vector((0, 0, -0.06)), 0.13, None)
+    base = add(Vector((0, 0, 0.06)), 0.11, root)
+    # racines : quelques bosses qui partent au ras du sol
+    for k in range(rnd.randint(3, 5)):
+        a = k / 4 * math.tau + rnd.uniform(-0.4, 0.4)
+        j = base
+        for s, (dist, z, r) in enumerate(((0.12, 0.03, 0.06), (0.22, 0.0, 0.035), (0.32, -0.03, 0.015))):
+            j = add(Vector((math.cos(a) * dist * spread, math.sin(a) * dist * spread, z)), r * rnd.uniform(0.8, 1.2), j)
+    trunk_dir = Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), 1)).normalized()
+    grow(Vector((0, 0, 0.06)), base, trunk_dir, 1.05 * height, 0.1, 0)
+    return pts, edges, radii
+
+
 @model('tree')
 def tree():
-    """Arbre mort : tronc tordu, branches nues, racines."""
-    pts = [(0, 0, -0.05), (0.02, 0, 0.35), (0.05, 0.02, 0.75), (0.08, -0.02, 1.1), (0.1, 0.0, 1.42),   # 0-4 tronc
-           (0.32, 0.08, 0.98), (0.48, 0.12, 1.12),                                                   # 5-6 branche droite
-           (-0.22, -0.05, 1.18), (-0.36, -0.1, 1.34),                                                # 7-8 branche gauche
-           (0.12, 0.28, 1.25), (0.16, 0.38, 1.45),                                                   # 9-10 arrière
-           (0.22, -0.2, 1.32),                                                                       # 11
-           (0.2, 0.04, 0.02), (-0.16, 0.1, 0.02), (0.0, -0.2, 0.02)]                                  # 12-14 racines
-    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (2, 5), (5, 6), (3, 7), (7, 8), (3, 9), (9, 10), (4, 11),
-             (0, 12), (0, 13), (0, 14)]
-    radii = [0.13, 0.085, 0.065, 0.045, 0.018, 0.035, 0.012, 0.03, 0.01, 0.025, 0.009, 0.012,
-             0.04, 0.035, 0.035]
+    """Arbre mort (généré) : tronc tordu, branches nues et cassées, racines."""
+    pts, edges, radii = dead_tree_skeleton(seed=7)
     t = skin(pts, edges, radii, 'bark', subsurf=1)
-    decimate(t, 0.3)
-    rough(t, 0.012, 9.0)
+    decimate(t, 0.2)
+    rough(t, 0.01, 9.0)
 
 
 @model('debris')

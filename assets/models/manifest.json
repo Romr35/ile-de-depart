@@ -429,6 +429,22 @@
    "rough": 0.3,
    "glow": "#c08a00"
   },
+  "ph_log": {
+   "tex": "ph_log",
+   "color": "#ffffff",
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "ph_log_n",
+   "rtex": "ph_log_r"
+  },
+  "ph_bush": {
+   "tex": "ph_bush",
+   "color": "#ffffff",
+   "rough": 1.0,
+   "atlas": true,
+   "normal": "ph_bush_n",
+   "rtex": "ph_bush_r"
+  },
   "zr_zskin": {
    "tex": "zr_skin",
    "color": "#ffffff",

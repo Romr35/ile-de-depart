@@ -9,3 +9,6 @@ lib/
 __pycache__/
 *.pyc
 .env
+
+# Modèles Poly Haven téléchargés (refaits avec scripts/polyhaven.cjs)
+blender/sources/polyhaven/

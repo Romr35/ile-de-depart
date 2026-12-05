@@ -328,6 +328,14 @@ npm run models
   `npm run models -- models tree rock` pour ne refaire que certains éléments).
 - `blender/textures.py` : textures simples (cendre, herbe morte, gravier, roche, neige,
   boue, asphalte, béton…), écrites dans `assets/textures/`.
+- **Arbres morts** (`dead_tree_skeleton` dans `blender/m_world.py`) : un squelette qui pousse
+  (tronc tordu, branches sur 3 niveaux dont certaines cassées, racines), habillé d'écorce (~1 600 triangles).
+- `blender/m_polyhaven.py` : modèles **Poly Haven** (CC0, https://polyhaven.com) allégés pour le jeu :
+  tronc couché (`dead_tree_trunk_02`, 1 400 triangles) et buisson sec (`wild_rooibos_bush`, 2 600),
+  avec leurs textures (`ph_*.png` : couleur, relief, rugosité). Sources à télécharger avec
+  `node scripts/polyhaven.cjs dead_tree_trunk_02 wild_rooibos_bush` (dans `blender/sources/polyhaven/`,
+  pas dans Git) ; sans elles, les modèles faits à la main sont gardés. Le petit pin Poly Haven a été
+  essayé mais, allégé, il perd ses aiguilles : le sapin reste celui de `m_maps.py`.
 - `blender/sol.py` (`npm run sols`, ou `npm run sols -- gravel forest`) : **sols réalistes**.
   Chaque sol est un vrai morceau de terrain en 3D de 4 m × 4 m (terre en relief, cailloux, gravats,
   feuilles mortes, brindilles, touffes d'herbe, flaques, fissures, dalles…) photographié du dessus

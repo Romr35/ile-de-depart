@@ -76,6 +76,9 @@ MATERIALS = {
     'z_eye':       dict(color='#ffd23a', rough=0.3, glow='#c08a00'),
     # Zombies réalistes (humain MPFB, voir zombie_mpfb.py) : textures peintes par Cycles
     #  normal = relief (normal map), rtex = brillance (roughness map), mêmes UV que tex
+    # Modèles Poly Haven (CC0) : textures peintes sur le modèle (voir m_polyhaven.py)
+    'ph_log':       dict(tex='ph_log', color='#ffffff', rough=1.0, atlas=True, normal='ph_log_n', rtex='ph_log_r'),
+    'ph_bush':      dict(tex='ph_bush', color='#ffffff', rough=1.0, atlas=True, normal='ph_bush_n', rtex='ph_bush_r'),
     'zr_zskin':    dict(tex='zr_skin', color='#ffffff', rough=1.0, atlas=True, tint=True, normal='zr_skin_n', rtex='zr_skin_r'),
     'zr_cloth':    dict(tex='zr_cloth', color='#4a4f5a', rough=1.0, atlas=True, tint=True, normal='zr_cloth_n', rtex='zr_cloth_r'),
     'zr_cloth2':   dict(tex='zr_cloth', color='#3a3a44', rough=1.0, atlas=True, tint=True, normal='zr_cloth_n', rtex='zr_cloth_r'),
