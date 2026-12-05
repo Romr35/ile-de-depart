@@ -24,6 +24,14 @@ Pas encore porté : base, inventaire, barre d'objets, PNJ, quêtes, régions, co
 
 ## Compiler
 
+**Chemin court obligatoire** : Unreal refuse de compiler si les chemins des fichiers dépassent la limite de Windows (« path too long »). Si le dépôt est dans un dossier profond, crée un raccourci court vers le projet :
+
+```
+New-Item -ItemType Junction -Path C:\Users\<toi>\IleUE -Target <dépôt>\unreal\IleDeDepart
+```
+
+puis ouvre et compile `C:\Users\<toi>\IleUE\IleDeDepart.uproject`. Ferme toutes les fenêtres d'Unreal avant de compiler en ligne de commande.
+
 Clic droit sur `IleDeDepart/IleDeDepart.uproject`, puis « Generate Visual Studio project files ».
 
 Ou en ligne de commande, éditeur fermé :

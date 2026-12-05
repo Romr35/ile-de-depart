@@ -50,6 +50,6 @@ et testé dans le jeu. Arrêt à 99 % de la limite des 5 heures, reprise après.
 - [x] **Animaux** : chiens qui détectent les zombies, animaux infectés.
 
 ## Portage Unreal Engine 5.8 (branche `unreal`, dossier `unreal/`)
-- [ ] **Tranche jouable** : île identique au jeu JS (même graine), joueur, caméra, récolte, 50 zombies et leurs 5 types, modèles Hunyuan3D importés par script, HUD provisoire. Code écrit, pas encore compilé ni testé.
+- [ ] **Tranche jouable** : île identique au jeu JS (même graine), joueur, caméra, récolte, 50 zombies et leurs 5 types, modèles Hunyuan3D importés par script, HUD provisoire. Compile avec Unreal 5.8 ; tests `Ile.Monde` réussis (île identique au jeu JS). Pas encore testé en jeu.
 - [ ] Base, inventaire, barre d'objets, PNJ, quêtes, régions, météo, sauvegarde, sons.
 - [ ] Coop avec la réplication d'Unreal (l'hôte décide).

@@ -35,15 +35,15 @@ AIleHumain::AIleHumain()
 
 void AIleHumain::ChoisirModele(const FString& Nom)
 {
-	USkeletalMesh* Mesh = IleModeles::Squelette(Nom);
-	if (!Mesh)
+	USkeletalMesh* Modele = IleModeles::Squelette(Nom);
+	if (!Modele)
 	{
 		UE_LOG(LogIle, Warning, TEXT("Modèle %s pas encore importé : cylindre à la place"), *Nom);
 		Corps->SetVisibility(false);
 		Remplacant->SetVisibility(true);
 		return;
 	}
-	Corps->SetSkinnedAssetAndUpdate(Mesh, true);
+	Corps->SetSkinnedAssetAndUpdate(Modele, true);
 	Corps->SetRelativeScale3D(FVector(IleModeles::EchelleHumain));
 	const float Lacet = Anim.Init(Corps);
 	Corps->SetRelativeRotation(FRotator(0, Lacet, 0));
