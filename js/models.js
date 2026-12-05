@@ -30,7 +30,9 @@ const Models = {
       const atlas = new Set(Object.values(man.materials).filter((d) => d.atlas).flatMap((d) => [d.tex, d.normal, d.rtex]));
       const loader = new THREE.TextureLoader();
       await Promise.all([...texNames].map((n) => new Promise((done) => {
-        loader.load(`assets/textures/${n}.png`, (t) => {
+        // Textures peintes par Hunyuan3D (hy_*) en JPEG : 5 à 10 fois plus légères
+        const ext = n.startsWith('hy_') && !dataTex.has(n) ? 'jpg' : 'png';
+        loader.load(`assets/textures/${n}.${ext}`, (t) => {
           if (atlas.has(n)) {
             t.flipY = false;
             t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

@@ -283,7 +283,7 @@ class Zombie {
       this.model.traverse((o) => {
         if (!o.isMesh || !o.material || !o.material.emissive) return;
         // Zombies réalistes : pas de teinte, chaque type a son propre modèle (maigre, gros, casque…)
-        if ((o.material.name || '').startsWith('zr_')) return;
+        if (/^(zr|hy)_/.test(o.material.name || '')) return;   // et modèles Hunyuan (texture complète)
         o.material = o.material.clone();
         o.material.emissive.set(this.kind.tint);
         o.material.emissiveIntensity = 0.6;

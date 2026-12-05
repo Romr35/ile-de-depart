@@ -16,6 +16,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS_DIR = os.path.join(ROOT, 'assets', 'models')
 TEX_DIR = os.path.join(ROOT, 'assets', 'textures')
 
+
+def tex_path(name):
+    """assets/textures/<nom>.png, ou .jpg pour les textures peintes par Hunyuan3D (hy_*)."""
+    p = os.path.join(TEX_DIR, name + '.png')
+    return p if os.path.exists(p) else os.path.join(TEX_DIR, name + '.jpg')
+
+
+def save_jpeg(img, name):
+    """Écrit une image Blender en assets/textures/<nom>.jpg (bien plus léger qu'un PNG)."""
+    img.filepath_raw = os.path.join(TEX_DIR, name + '.jpg')
+    img.file_format = 'JPEG'
+    try:
+        img.save(quality=90)
+    except TypeError:            # vieux Blender : qualité par défaut
+        img.save()
+    old = os.path.join(TEX_DIR, name + '.png')
+    if os.path.exists(old):
+        os.remove(old)
+
 MODELS = {}      # nom -> (groupe, fonction)
 
 
@@ -52,7 +71,7 @@ def material(name):
         bsdf.inputs['Emission Color'].default_value = (*hex_lin(d['glow']), 1)
         bsdf.inputs['Emission Strength'].default_value = 1.0
     tex = d.get('tex')
-    path = os.path.join(TEX_DIR, tex + '.png') if tex else None
+    path = tex_path(tex) if tex else None
     if path and os.path.exists(path):
         img = bpy.data.images.load(path, check_existing=True)
         node = nt.nodes.new('ShaderNodeTexImage')
@@ -67,7 +86,7 @@ def material(name):
         nt.links.new(sock(mix.outputs, 'Result_Color'), bsdf.inputs['Base Color'])
     # Relief (normal map) et brillance (roughness map) peints (zombies réalistes)
     for key in ('normal', 'rtex'):
-        path = os.path.join(TEX_DIR, d[key] + '.png') if d.get(key) else None
+        path = tex_path(d[key]) if d.get(key) else None
         if not (path and os.path.exists(path)):
             continue
         img = bpy.data.images.load(path, check_existing=True)

@@ -339,4 +339,8 @@ def rig(ob, name, nodes):
     hipz = _human_cleanup(ob, bones) if 'legL' in {b[0] for b in bones} else None
     if hipz is None:                              # animaux seulement (chez les humains, couper
         _cut_bridges(ob)                          # ouvrait des trous sur l'intérieur du torse)
+    else:
+        # Le jeu remet body.position à 0 (+ rebond de la marche) : l'os du corps part du sol,
+        # comme celui du soldat (les poids, eux, ont été calculés avec l'os aux hanches)
+        bones = [('body', (0, 0, 0)) + b[2:] if b[0] == 'body' else b for b in bones]
     _finish(ob, name, bones)

@@ -24,7 +24,7 @@ from mathutils import Matrix, Vector
 import kit
 
 SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources', 'soldat_hunyuan.glb')
-TEXTURE = 'hy_soldier'          # assets/textures/hy_soldier.png (+ matériau du même nom)
+TEXTURE = 'hy_soldier'          # assets/textures/hy_soldier.jpg (+ matériau du même nom)
 HEIGHT = 1.25
 TRIS = 12000                    # budget du maillage allégé
 TEX_SIZE = 1024
@@ -204,9 +204,7 @@ def _bake_texture(ob):
     out = bpy.data.images.new(TEXTURE + '_bake', TEX_SIZE, TEX_SIZE, alpha=False)
     px = list(src.pixels[:])
     out.pixels[:] = px
-    out.filepath_raw = os.path.join(kit.TEX_DIR, TEXTURE + '.png')
-    out.file_format = 'PNG'
-    out.save()
+    kit.save_jpeg(out, TEXTURE)
     bpy.data.images.remove(out)
 
 

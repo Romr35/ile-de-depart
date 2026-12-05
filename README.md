@@ -357,7 +357,7 @@ npm run models
   exportés en `.glb` dans `assets/models/` avec `manifest.json`.
 - `blender/hunyuan.py` : le soldat du joueur, à partir de `blender/sources/soldat_hunyuan.glb`
   (maillage et texture générés en local par Hunyuan3D-2). Le script l'allège (~12 000 triangles),
-  copie sa texture en `assets/textures/hy_soldier.png`, lui pose un squelette dont les os portent
+  copie sa texture en `assets/textures/hy_soldier.jpg`, lui pose un squelette dont les os portent
   les noms que le jeu anime (legL, legR, body, armL, armR, hand, hat), décout les bras là où ils
   touchent le corps, ajoute les brassards et le fusil dans le dos. Sans ce fichier, le soldat
   en blocs de `m_people.py` est refait à la place.
@@ -371,7 +371,8 @@ npm run models
   (ancien modèle, sert de gabarit). Le script tourne le modèle pour qu'il colle à l'ancien
   (distance entre nuages de points), lui donne la même taille et la même place (poignée des armes
   à l'origine, emprise au sol des bâtiments, taille des personnages), l'allège, copie sa texture
-  (`assets/textures/hy_<nom>.png`) et pose un squelette aux personnages, zombies et animaux :
+  en JPEG (`assets/textures/hy_<nom>.jpg` : 512 px pour les objets en main,
+  1024 pour les personnages et le reste, 2048 pour les gros bâtiments) et pose un squelette aux personnages, zombies et animaux :
   os aux places des anciens nœuds (legL, armR, head…), poids automatiques de Blender.
   **Attention : sans ces sources, `npm run models` refait les anciens modèles.** Ne relancer
   que les modèles qu'on change (`npm run models -- models rock`), ou demander les sources.

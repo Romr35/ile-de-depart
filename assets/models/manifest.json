@@ -1042,8 +1042,224 @@
    "rough": 0.85,
    "atlas": true
   },
+  "hy_pine": {
+   "tex": "hy_pine",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_pipe": {
+   "tex": "hy_pipe",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_pistol": {
+   "tex": "hy_pistol",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_rabbit": {
+   "tex": "hy_rabbit",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_reeds": {
+   "tex": "hy_reeds",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_rifle": {
+   "tex": "hy_rifle",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_rock": {
+   "tex": "hy_rock",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_ruin": {
+   "tex": "hy_ruin",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_safe": {
+   "tex": "hy_safe",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_shotgun": {
+   "tex": "hy_shotgun",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_silver_blade": {
+   "tex": "hy_silver_blade",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_sledge": {
+   "tex": "hy_sledge",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_stump": {
+   "tex": "hy_stump",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_survivor": {
+   "tex": "hy_survivor",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_tree": {
+   "tex": "hy_tree",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_wreck": {
+   "tex": "hy_wreck",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_a": {
+   "tex": "hy_zombie_a",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_b": {
+   "tex": "hy_zombie_b",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_c": {
+   "tex": "hy_zombie_c",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_cook": {
+   "tex": "hy_zombie_cook",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_d": {
+   "tex": "hy_zombie_d",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_doctor": {
+   "tex": "hy_zombie_doctor",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
   "hy_zombie_fat1": {
    "tex": "hy_zombie_fat1",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_fat2": {
+   "tex": "hy_zombie_fat2",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_lumberjack": {
+   "tex": "hy_zombie_lumberjack",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_police": {
+   "tex": "hy_zombie_police",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_postman": {
+   "tex": "hy_zombie_postman",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_r1": {
+   "tex": "hy_zombie_r1",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_r2": {
+   "tex": "hy_zombie_r2",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_r3": {
+   "tex": "hy_zombie_r3",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_r4": {
+   "tex": "hy_zombie_r4",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_run1": {
+   "tex": "hy_zombie_run1",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_run2": {
+   "tex": "hy_zombie_run2",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_scream1": {
+   "tex": "hy_zombie_scream1",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_scream2": {
+   "tex": "hy_zombie_scream2",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_soldier": {
+   "tex": "hy_zombie_soldier",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_worker": {
+   "tex": "hy_zombie_worker",
    "color": "#ffffff",
    "rough": 0.85,
    "atlas": true

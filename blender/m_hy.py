@@ -13,7 +13,7 @@
 #      modèle (distance entre nuages de points) ;
 #   2. on le met à la même taille et à la même place que l'ancien
 #      (même boîte englobante : poignées des outils à l'origine, etc.) ;
-#   3. on l'allège et on copie sa texture dans assets/textures/hy_<nom>.png ;
+#   3. on l'allège et on copie sa texture dans assets/textures/hy_<nom>.jpg ;
 #   4. personnages, zombies et animaux reçoivent un squelette (voir hy_rig.py).
 # ============================================================
 import math
@@ -53,7 +53,7 @@ def budget(n):
     if n in BIG:
         return 8000, 2048
     if is_human(n):
-        return 9000, 2048
+        return 9000, 1024
     if n in ANIMALS:
         return 5000, 1024
     return 4000, 1024
@@ -220,7 +220,7 @@ def place(ob, name, old_pts, upright, by_height=False):
 
 
 def texture(ob, name, size):
-    """Texture générée -> assets/textures/hy_<nom>.png, matériau hy_<nom>."""
+    """Texture générée -> assets/textures/hy_<nom>.jpg, matériau hy_<nom>."""
     src = None
     for slot in ob.material_slots:
         if slot.material and slot.material.node_tree:
@@ -234,9 +234,7 @@ def texture(ob, name, size):
             src.scale(size, size)
         out = bpy.data.images.new(tex + '_bake', size, size, alpha=False)
         out.pixels.foreach_set(_pixels(src))
-        out.filepath_raw = os.path.join(kit.TEX_DIR, tex + '.png')
-        out.file_format = 'PNG'
-        out.save()
+        kit.save_jpeg(out, tex)
         bpy.data.images.remove(out)
     old = [s.material for s in ob.material_slots]
     ob.data.materials.clear()
