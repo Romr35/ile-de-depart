@@ -218,37 +218,78 @@ function tinted(m) {
   return t;
 }
 
-// Toutes les textures du sol dans un seul "tableau de textures" (fait une fois)
+// Toutes les textures du sol dans deux "tableaux de textures" (faits une fois) :
+//  - color : la couleur de chaque sol (couche k = TERRAIN_TEXTURES[k])
+//  - data  : RVB = relief (normale vue du dessus), A = rugosité (0 = mouillé/brillant, 1 = mat)
+// Sols réalistes faits dans Blender (blender/sol.py → sol_X.png, sol_X_n.png, sol_X_r.png) ;
+// s'ils manquent, on reprend les anciennes textures (sans relief).
 function terrainLayers() {
   if (Models.terrainArray !== undefined) return Models.terrainArray;
   Models.terrainArray = null;
   if (!Models.ready) return null;
   try {
-    const N = TERRAIN_TEXTURES.length, S = 512;
+    const N = TERRAIN_TEXTURES.length, S = 1024, PX = S * S * 4;
     const cv = document.createElement('canvas');
     cv.width = cv.height = S;
     const ctx = cv.getContext('2d', { willReadFrequently: true });
-    const data = new Uint8Array(S * S * 4 * N);
+    const read = (img) => { ctx.clearRect(0, 0, S, S); ctx.drawImage(img, 0, 0, S, S); return ctx.getImageData(0, 0, S, S).data; };
+    const color = new Uint8Array(PX * N), data = new Uint8Array(PX * N);
     TERRAIN_TEXTURES.forEach((name, k) => {
-      const t = Models.tex[name];
+      const t = Models.tex['sol_' + name] || Models.tex[name];
       if (!t || !t.image) throw new Error('texture manquante : ' + name);
-      ctx.drawImage(t.image, 0, 0, S, S);
-      data.set(ctx.getImageData(0, 0, S, S).data, k * S * S * 4);
+      color.set(read(t.image), k * PX);
+      const n = Models.tex[`sol_${name}_n`], r = Models.tex[`sol_${name}_r`];
+      const nd = n && n.image ? read(n.image) : null;
+      const rd = r && r.image ? read(r.image) : null;
+      for (let p = 0, o = k * PX; p < PX; p += 4, o += 4) {
+        data[o] = nd ? nd[p] : 128;
+        data[o + 1] = nd ? nd[p + 1] : 128;
+        data[o + 2] = nd ? nd[p + 2] : 255;
+        data[o + 3] = rd ? rd[p] : 235;
+      }
     });
-    const a = new THREE.DataArrayTexture(data, S, S, N);
-    a.wrapS = a.wrapT = THREE.RepeatWrapping;
-    a.colorSpace = THREE.SRGBColorSpace;
-    a.minFilter = THREE.LinearMipmapLinearFilter;
-    a.magFilter = THREE.LinearFilter;
-    a.generateMipmaps = true;
-    a.anisotropy = 4;
-    a.needsUpdate = true;
-    Models.terrainArray = a;
+    const arr = (buf, srgb) => {
+      const a = new THREE.DataArrayTexture(buf, S, S, N);
+      a.wrapS = a.wrapT = THREE.RepeatWrapping;
+      a.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      a.minFilter = THREE.LinearMipmapLinearFilter;
+      a.magFilter = THREE.LinearFilter;
+      a.generateMipmaps = true;
+      a.anisotropy = 8;
+      a.needsUpdate = true;
+      return a;
+    };
+    Models.terrainArray = { color: arr(color, true), data: arr(data, false) };
   } catch (e) {
     console.warn('Textures du sol non utilisées :', e);
   }
   return Models.terrainArray;
 }
+
+// Morceau de shader du sol : chaque point mélange les sols des 4 cases autour de lui,
+// avec une frontière irrégulière (bruit), puis applique couleur, relief et brillance.
+const TERRAIN_GLSL = `
+uniform highp sampler2DArray tColor;
+uniform highp sampler2DArray tData;
+uniform highp sampler2D tTiles;
+uniform vec2 tSize;
+varying vec2 vTPos;
+vec4 gData;
+float tHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float tNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(tHash(i), tHash(i + vec2(1.0, 0.0)), f.x), mix(tHash(i + vec2(0.0, 1.0)), tHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+uniform vec2 tHardL;
+bool tHard(float L) { return L == tHardL.x || L == tHardL.y; }
+float tLayer(vec2 c) { return floor(texture2D(tTiles, (clamp(c, vec2(0.0), tSize - 1.0) + 0.5) / tSize).r * 255.0 + 0.5); }
+void tSample(float L, vec2 uv, float w, inout vec3 col, inout vec4 dat) {
+  if (w <= 0.0) return;
+  col += texture(tColor, vec3(uv, L)).rgb * w;
+  dat += texture(tData, vec3(uv, L)) * w;
+}
+`;
 
 class WorldView {
   constructor(scene, world) {
@@ -273,9 +314,20 @@ class WorldView {
     const W = w.w, H = w.h, W1 = W + 1;
     const pos = new Float32Array(W * H * 6 * 3);
     const col = new Float32Array(W * H * 6 * 3);
-    const lay = new Float32Array(W * H * 6);
+    const nrm = new Float32Array(W * H * 6 * 3);
+    const tiles = new Uint8Array(W * H * 4);       // sol de chaque case (pour le mélange dans le shader)
     const c = new THREE.Color();
     const layers = terrainLayers(); // textures du sol (Blender), ou null = couleurs simples
+    // Normales lisses : pente calculée aux coins avec les coins voisins
+    const ch = (x, z) => w.corner[Math.min(H, Math.max(0, z)) * W1 + Math.min(W, Math.max(0, x))];
+    const cn = new Float32Array(W1 * (H + 1) * 3);
+    for (let z = 0; z <= H; z++) {
+      for (let x = 0; x <= W; x++) {
+        const nx = (ch(x - 1, z) - ch(x + 1, z)) / 2, nz = (ch(x, z - 1) - ch(x, z + 1)) / 2;
+        const l = Math.hypot(nx, 1, nz), k = (z * W1 + x) * 3;
+        cn[k] = nx / l; cn[k + 1] = 1 / l; cn[k + 2] = nz / l;
+      }
+    }
     let p = 0;
 
     for (let z = 0; z < H; z++) {
@@ -289,9 +341,9 @@ class WorldView {
         let [r, g, b] = TILE_INFO[t].color;
         if (peak) [r, g, b] = [172, 166, 158]; // sommets couverts de cendres
         const s = 0.9 + w.detail[i] * 0.2;
-        if (layers) c.setScalar(s);
+        if (layers) c.setScalar(1);             // la variation vient du shader (sinon on verrait les cases)
         else c.setRGB((r * s) / 255, (g * s) / 255, (b * s) / 255, THREE.SRGBColorSpace);
-        lay.fill(TERRAIN_TEXTURES.indexOf(peak ? 'snow' : TILE_INFO[t].tex || 'ash'), p / 3, p / 3 + 6);
+        tiles[i * 4] = Math.max(0, TERRAIN_TEXTURES.indexOf(peak ? 'snow' : TILE_INFO[t].tex || 'ash'));
 
         // 2 triangles par case (même découpage que World.heightAt)
         const verts = [
@@ -301,6 +353,8 @@ class WorldView {
         for (let k = 0; k < 18; k += 3) {
           pos[p] = verts[k]; pos[p + 1] = verts[k + 1]; pos[p + 2] = verts[k + 2];
           col[p] = c.r; col[p + 1] = c.g; col[p + 2] = c.b;
+          const q = (verts[k + 2] * W1 + verts[k]) * 3;
+          nrm[p] = cn[q]; nrm[p + 1] = cn[q + 1]; nrm[p + 2] = cn[q + 2];
           p += 3;
         }
       }
@@ -309,21 +363,68 @@ class WorldView {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('layer', new THREE.BufferAttribute(lay, 1));
-    g.computeVertexNormals();
-
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    let material;
     if (layers) {
-      // Chaque case prend sa texture dans un tableau de textures (une couche par type de sol)
+      g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+      const tileTex = new THREE.DataTexture(tiles, W, H, THREE.RGBAFormat);
+      tileTex.magFilter = tileTex.minFilter = THREE.NearestFilter;
+      tileTex.needsUpdate = true;
+      this.tileTex = tileTex;
+      material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+      // Chaque point du sol mélange les textures des 4 cases autour (frontières irrégulières),
+      // avec le relief (normal map) et la brillance (flaques de boue, neige) des sols Blender.
       material.onBeforeCompile = (sh) => {
-        sh.uniforms.tLayers = { value: layers };
+        sh.uniforms.tColor = { value: layers.color };
+        sh.uniforms.tData = { value: layers.data };
+        sh.uniforms.tTiles = { value: tileTex };
+        sh.uniforms.tSize = { value: new THREE.Vector2(W, H) };
+        sh.uniforms.tHardL = { value: new THREE.Vector2(TERRAIN_TEXTURES.indexOf('asphalt'), TERRAIN_TEXTURES.indexOf('concrete')) };
         sh.vertexShader = sh.vertexShader
-          .replace('#include <common>', '#include <common>\nattribute float layer;\nvarying vec2 vTUv;\nvarying float vLayer;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTUv = position.xz * 0.25;\nvLayer = layer;');
+          .replace('#include <common>', '#include <common>\nvarying vec2 vTPos;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTPos = position.xz;');
         sh.fragmentShader = sh.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform highp sampler2DArray tLayers;\nvarying vec2 vTUv;\nvarying float vLayer;')
-          .replace('#include <map_fragment>', 'diffuseColor.rgb *= texture(tLayers, vec3(vTUv, floor(vLayer + 0.5))).rgb;');
+          .replace('#include <common>', '#include <common>\n' + TERRAIN_GLSL)
+          .replace('#include <map_fragment>', `
+            {
+              vec2 q = vTPos - 0.5, i0 = floor(q), f = fract(q);
+              // frontière irrégulière entre deux sols (nulle au centre des cases, pour rester continue)
+              vec2 j = vec2(tNoise(vTPos * 1.7) - 0.5 + (tNoise(vTPos * 4.3 + 17.0) - 0.5) * 0.5,
+                            tNoise(vTPos * 1.7 + 41.0) - 0.5 + (tNoise(vTPos * 4.3 + 71.0) - 0.5) * 0.5);
+              float L00 = tLayer(i0), L10 = tLayer(i0 + vec2(1.0, 0.0)), L01 = tLayer(i0 + vec2(0.0, 1.0)), L11 = tLayer(i0 + vec2(1.0, 1.0));
+              vec2 b = smoothstep(0.15, 0.85, clamp(f + j * 1.1 * f * (1.0 - f) * 4.0, 0.0, 1.0));
+              // route et trottoir : bord droit (comme une bordure), pas de frontière irrégulière
+              if (tHard(L00) || tHard(L10) || tHard(L01) || tHard(L11)) b = smoothstep(0.46, 0.54, f);
+              float w00 = (1.0 - b.x) * (1.0 - b.y), w10 = b.x * (1.0 - b.y), w01 = (1.0 - b.x) * b.y, w11 = b.x * b.y;
+              if (L10 == L00) { w00 += w10; w10 = 0.0; }
+              if (L01 == L00) { w00 += w01; w01 = 0.0; } else if (L01 == L10) { w10 += w01; w01 = 0.0; }
+              if (L11 == L00) { w00 += w11; w11 = 0.0; } else if (L11 == L10) { w10 += w11; w11 = 0.0; } else if (L11 == L01) { w01 += w11; w11 = 0.0; }
+              vec2 uv = vTPos * 0.25, gx = dFdx(uv), gy = dFdy(uv);
+              vec3 tc = vec3(0.0);
+              vec4 td = vec4(0.0);
+              if (w00 > 0.0) { tc += textureGrad(tColor, vec3(uv, L00), gx, gy).rgb * w00; td += textureGrad(tData, vec3(uv, L00), gx, gy) * w00; }
+              if (w10 > 0.0) { tc += textureGrad(tColor, vec3(uv, L10), gx, gy).rgb * w10; td += textureGrad(tData, vec3(uv, L10), gx, gy) * w10; }
+              if (w01 > 0.0) { tc += textureGrad(tColor, vec3(uv, L01), gx, gy).rgb * w01; td += textureGrad(tData, vec3(uv, L01), gx, gy) * w01; }
+              if (w11 > 0.0) { tc += textureGrad(tColor, vec3(uv, L11), gx, gy).rgb * w11; td += textureGrad(tData, vec3(uv, L11), gx, gy) * w11; }
+              // grandes taches claires/sombres : la répétition de la texture se voit moins
+              float macro = 0.86 + 0.18 * tNoise(vTPos * 0.11) + 0.1 * tNoise(vTPos * 0.37 + 9.0);
+              diffuseColor.rgb *= tc * macro;
+              gData = td;
+            }`)
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(gData.a, 0.05, 1.0);')
+          .replace('#include <normal_fragment_maps>', `
+            {
+              vec3 tn = gData.rgb * 2.0 - 1.0;
+              vec3 Ng = normalize((vec4(normal, 0.0) * viewMatrix).xyz);    // vue -> monde
+              vec3 T = normalize(vec3(1.0, 0.0, 0.0) - Ng * Ng.x);
+              vec3 B = cross(T, Ng);
+              // relief fait vu du dessus dans Blender : x = droite, y = haut de l'image (= -z ici), z = vers le ciel
+              vec3 nw = normalize(T * tn.x + Ng * max(tn.z, 0.05) - B * tn.y);
+              normal = normalize((viewMatrix * vec4(nw, 0.0)).xyz);
+            }`);
       };
+    } else {
+      g.computeVertexNormals();
+      material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     }
     this.terrain = new THREE.Mesh(g, material);
     this.terrain.receiveShadow = true;

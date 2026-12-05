@@ -25,7 +25,7 @@ const Models = {
       // Relief (normal map) et brillance (roughness map) : des données, pas des couleurs
       const dataTex = new Set(Object.values(man.materials).flatMap((d) => [d.normal, d.rtex]).filter(Boolean));
       for (const t of dataTex) texNames.add(t);
-      for (const t of TERRAIN_TEXTURES) texNames.add(t);
+      for (const t of TERRAIN_TEXTURES) for (const n of [t, `sol_${t}`, `sol_${t}_n`, `sol_${t}_r`]) texNames.add(n);   // sols réalistes (blender/sol.py)
       // Textures peintes sur un modèle (soldat Hunyuan3D) : UV du glTF, pas de répétition
       const atlas = new Set(Object.values(man.materials).filter((d) => d.atlas).flatMap((d) => [d.tex, d.normal, d.rtex]));
       const loader = new THREE.TextureLoader();

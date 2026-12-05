@@ -326,8 +326,17 @@ npm run models
 
 - `blender/build.py` : point d'entrée (`npm run models -- textures` ou
   `npm run models -- models tree rock` pour ne refaire que certains éléments).
-- `blender/textures.py` : textures du sol (cendre, herbe morte, gravier, roche, neige,
+- `blender/textures.py` : textures simples (cendre, herbe morte, gravier, roche, neige,
   boue, asphalte, béton…), écrites dans `assets/textures/`.
+- `blender/sol.py` (`npm run sols`, ou `npm run sols -- gravel forest`) : **sols réalistes**.
+  Chaque sol est un vrai morceau de terrain en 3D de 4 m × 4 m (terre en relief, cailloux, gravats,
+  feuilles mortes, brindilles, touffes d'herbe, flaques, fissures, dalles…) photographié du dessus
+  avec Cycles (carte graphique si possible, ~10 s par sol). Il en sort `sol_X.png` (couleur avec
+  l'ombre des creux), `sol_X_n.png` (relief) et `sol_X_r.png` (brillance), qui se répètent sans
+  couture. Dans le jeu (`terrain.js`), chaque point du sol mélange les sols des cases voisines avec
+  une frontière irrégulière (bord droit pour la route et le trottoir), avec relief, brillance
+  (flaques de boue) et grandes taches pour cacher la répétition. Sans ces images, le jeu reprend
+  les anciennes textures.
 - `blender/materials.py` : la palette de couleurs des matériaux.
 - `blender/kit.py` : outils pour construire les modèles (blocs, cylindres, export).
 - `blender/m_world.py`, `m_people.py`, `m_items.py`, `m_base.py`, `m_maps.py` :
