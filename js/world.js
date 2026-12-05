@@ -137,6 +137,8 @@ const RESOURCES = {
   teeth:     { name: 'Dents',              icon: '🦷', color: '#f4f0e6', loot: true },   // zombies
   plates:    { name: 'Plaques renforcées', icon: '🔰', color: '#9fd0a0', loot: true },   // épaves
 };
+// Icônes 3D faites dans Blender (blender/icons.py -> assets/icons/<ressource>.png)
+for (const k in RESOURCES) RESOURCES[k].img = `<img class="ricon" src="assets/icons/${k}.png" alt="${RESOURCES[k].icon}" draggable="false">`;
 
 // Hauteur 3D (en cases) à partir de l'altitude du bruit (0..1).
 function heightFromElevation(e) {

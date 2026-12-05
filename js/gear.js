@@ -326,7 +326,7 @@ const HOT_IDX = [...Array(HOTBAR).keys()];
 const MAIN_IDX = [...Array(INV_SIZE - HOTBAR).keys()].map((i) => i + HOTBAR);
 
 const ITEMS = {};
-for (const k in RESOURCES) ITEMS[k] = { name: RESOURCES[k].name, icon: RESOURCES[k].icon, kind: 'res',
+for (const k in RESOURCES) ITEMS[k] = { name: RESOURCES[k].name, icon: RESOURCES[k].icon, img: RESOURCES[k].img, kind: 'res',
   desc: RESOURCES[k].loot ? 'Butin rare : indispensable pour fabriquer les outils et l’équipement à partir du palier 2' : 'Ressource' };
 ITEMS.bullets = { name: 'Munitions', icon: '🔹', kind: 'ammo', desc: 'Balles pour les armes à feu (touche F)' };
 for (const id in GEAR) {

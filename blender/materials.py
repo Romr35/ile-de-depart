@@ -112,4 +112,22 @@ MATERIALS = {
     # --- Bateau, ponton ---
     'boat_hull':   dict(tex='metal', color='#5a6e7a', rough=0.6, metal=0.3, uv=0.8),
     'rope':        dict(tex='fabric', color='#b8a47a', rough=0.95, uv=0.2),
+    # --- Ressources (icônes, voir blender/icons.py) ---
+    'res_wood_end': dict(tex='wood', color='#e0b884', rough=0.8, uv=0.15),
+    'res_copper':  dict(tex='metal', color='#d9783e', rough=0.3, metal=0.9, uv=0.3),
+    'res_iron':    dict(tex='metal', color='#b4c0cc', rough=0.35, metal=0.9, uv=0.4),
+    'res_silver':  dict(tex='metal', color='#e8eef4', rough=0.32, metal=1.0, uv=0.4),
+    'res_gold':    dict(tex='metal', color='#ffc83a', rough=0.2, metal=1.0, uv=0.4),
+    'res_leaf':    dict(tex='foliage', color='#7fd05a', rough=0.6, uv=0.15),
+    'res_meat':    dict(tex='fur', color='#c0453a', rough=0.45, uv=0.15),
+    'res_fat':     dict(color='#f2e2c8', rough=0.5),
+    'res_leather': dict(tex='fabric', color='#9a6236', rough=0.7, uv=0.15),
+    'res_fish':    dict(tex='metal', color='#9fc4d8', rough=0.25, metal=0.6, uv=0.15),
+    'res_fish_belly': dict(color='#eef2f0', rough=0.3, metal=0.3),
+    'res_sap':     dict(color='#f0a020', rough=0.08, glow='#6a3a00'),
+    'res_jar':     dict(color='#ffffff', rough=0.0, metal=0.1),
+    'res_whet':    dict(tex='stone', color='#7aa0d8', rough=0.6, uv=0.3),
+    'res_grease':  dict(color='#f4dc80', rough=0.25),
+    'res_tooth':   dict(tex='stone', color='#f4eedc', rough=0.4, uv=0.2),
+    'res_plate':   dict(tex='metal', color='#7fae84', rough=0.4, metal=0.7, uv=0.4),
 }

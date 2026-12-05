@@ -195,6 +195,10 @@
             display: flex; align-items: center; justify-content: center; font-size: 27px; user-select: none; }
     #inventory-screen .cell:hover { border-color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.14); }
     .cell .ic { line-height: 1; pointer-events: none; }
+    .ricon { width: 1.3em; height: 1.3em; vertical-align: -0.3em; object-fit: contain; pointer-events: none; }
+    .cell .ic .ricon { width: 1.6em; height: 1.6em; vertical-align: middle; }
+    .res-grid .ricon { width: 1.6em; height: 1.6em; vertical-align: -0.45em; }
+    .res-grid .zero .ricon { filter: grayscale(1); opacity: 0.6; }
     .cell b { position: absolute; right: 3px; bottom: 0; font-size: 14px; color: #fff; pointer-events: none;
               text-shadow: 0 1px 2px #000, 0 0 3px #000; }
     .cell .num { position: absolute; left: 4px; top: 1px; font-size: 10px; font-style: normal; color: #aab3bd; pointer-events: none; }

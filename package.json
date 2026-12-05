@@ -1,7 +1,7 @@
 {
   "name": "ile-de-depart",
   "productName": "Ile de depart",
-  "version": "0.36.0",
+  "version": "0.37.0",
   "description": "Jeu de survie et de construction en 3D sur une île après la fin du monde.",
   "main": "electron/main.cjs",
   "private": true,
@@ -11,6 +11,7 @@
     "logo": "electron scripts/make-logo.cjs",
     "models": "node scripts/blender.cjs",
     "sols": "node scripts/blender.cjs sols",
+    "icones": "node scripts/blender.cjs icones",
     "dist": "electron-builder --win dir",
     "dist:portable": "electron-builder --win portable"
   },
@@ -34,6 +35,7 @@
       "assets/*.ico",
       "assets/models/**",
       "assets/textures/**",
+      "assets/icons/**",
       "package.json"
     ],
     "asarUnpack": [

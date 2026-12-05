@@ -156,7 +156,7 @@ class UI {
     // Ressources sur deux colonnes (grisées tant qu'on n'en a pas)
     const res = '<div class="res-grid">' + Object.keys(RESOURCES).map((k) => {
       const n = player.inventory[k] || 0;
-      return `<span class="${n ? '' : 'zero'}">${RESOURCES[k].icon} ${RESOURCES[k].name} <b>${n >= 10000 ? n.toLocaleString('fr-FR') : n}</b></span>`;
+      return `<span class="${n ? '' : 'zero'}">${RESOURCES[k].img} ${RESOURCES[k].name} <b>${n >= 10000 ? n.toLocaleString('fr-FR') : n}</b></span>`;
     }).join('') + '</div>';
     const lines = [];
     if (Profile.exists) lines.push(`👤 ${Profile.name}${this.game.dev.on ? ' <span class="dev-tag">DEV · F2</span>' : ''}`);

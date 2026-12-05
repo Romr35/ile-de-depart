@@ -280,7 +280,7 @@ class InventoryScreen {
   cell(box, i, st, cls = '', label = '') {
     const it = st && ITEMS[st.id];
     return `<div class="cell${cls}" data-box="${box}" data-i="${i}">${label}`
-      + (it ? `<span class="ic">${it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}${durBar(st)}` : '') + '</div>';
+      + (it ? `<span class="ic">${it.img || it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}${durBar(st)}` : '') + '</div>';
   }
 
   // Pile à la souris + bulle d'info de la case survolée
@@ -289,7 +289,7 @@ class InventoryScreen {
     const cur = gear.cursor;
     this.cursorEl.classList.toggle('hidden', !cur);
     if (cur) {
-      const html = `<span class="ic">${ITEMS[cur.id].icon}</span>${cur.n > 1 ? `<b>${cur.n}</b>` : ''}`;
+      const html = `<span class="ic">${ITEMS[cur.id].img || ITEMS[cur.id].icon}</span>${cur.n > 1 ? `<b>${cur.n}</b>` : ''}`;
       if (this.cursorEl.innerHTML !== html) this.cursorEl.innerHTML = html;
       this.cursorEl.style.left = (x - 23) + 'px';
       this.cursorEl.style.top = (y - 23) + 'px';
@@ -298,13 +298,13 @@ class InventoryScreen {
     let tip = '';
     if (h && !cur) {
       if (h.box === 'trash') tip = '<b>🗑️ Poubelle</b><span>Pose une pile ici pour la détruire</span>';
-      else if (h.box === 'extra') tip = `<b>${ITEMS[h.i].icon} ${ITEMS[h.i].name}</b><span>Réserve : clique pour reprendre une pile</span>`;
+      else if (h.box === 'extra') tip = `<b>${ITEMS[h.i].img || ITEMS[h.i].icon} ${ITEMS[h.i].name}</b><span>Réserve : clique pour reprendre une pile</span>`;
       else {
         const st = this.get(h.box, h.i);
         if (st) {
           const it = ITEMS[st.id], g = GEAR[st.id];
           const use = this.gear.useLabel(st.id);
-          tip = `<b>${it.icon} ${it.name}${st.n > 1 ? ` ×${st.n}` : ''}</b><span>${it.desc || ''}${tierNote(st.id)}</span>`
+          tip = `<b>${it.img || it.icon} ${it.name}${st.n > 1 ? ` ×${st.n}` : ''}</b><span>${it.desc || ''}${tierNote(st.id)}</span>`
             + (maxDur(st.id) ? `<em>🔧 Usure : ${durOf(st)} / ${maxDur(st.id)}</em>` : '')
             + (g && g.slot ? `<em>${GEAR_SLOTS[g.slot].name}</em>` : '')
             + (use ? `<em>En main : [R] ${use}</em>` : '');
@@ -350,7 +350,7 @@ class InventoryScreen {
     const extra = Object.keys(gear.extra).filter((k) => gear.extra[k] > 0);
     this.put(this.extraEl, 'extra', extra.length
       ? '<h3>📦 Réserve</h3><p class="note-small">Ne rentre pas dans ton sac : clique pour reprendre (fais de la place ou pose un coffre).</p><div class="extra-row">'
-        + extra.map((k) => `<div class="chip" data-box="extra" data-i="${k}">${ITEMS[k].icon} <b>${gear.extra[k]}</b></div>`).join('') + '</div>'
+        + extra.map((k) => `<div class="chip" data-box="extra" data-i="${k}">${ITEMS[k].img || ITEMS[k].icon} <b>${gear.extra[k]}</b></div>`).join('') + '</div>'
       : '');
 
     // Personnage : mannequin entouré de ses emplacements d'équipement
@@ -402,7 +402,7 @@ class InventoryScreen {
     // Atelier : munitions, nourriture et coffre, puis armes, puis le reste
     const cost = (c) => Object.keys(c).map((k) => {
       const ok = (inv[k] || 0) >= c[k];
-      return `<span class="${ok ? '' : 'missing'}">${c[k]} ${RESOURCES[k].icon}</span>`;
+      return `<span class="${ok ? '' : 'missing'}">${c[k]} ${RESOURCES[k].img}</span>`;
     }).join(' ');
     const rank = (id) => (!GEAR[id].slot ? 0 : GEAR[id].weapon ? 1 : 2);
     this.craftTitle.textContent = this.bench ? '🔨 Établi' : '🛠️ Fabrication de base';
@@ -454,7 +454,7 @@ class HotbarHud {
       this.row.innerHTML = HOT_IDX.map((i) => {
         const st = gear.inv.s[i], it = st && ITEMS[st.id];
         return `<div class="cell${i === gear.sel ? ' sel' : ''}"><i class="num">${i + 1}</i>`
-          + (it ? `<span class="ic">${it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}${durBar(st)}` : '') + '</div>';
+          + (it ? `<span class="ic">${it.img || it.icon}</span>${st.n > 1 ? `<b>${st.n}</b>` : ''}${durBar(st)}` : '') + '</div>';
       }).join('');
     }
     // Nom de l'objet en main, affiché un instant quand il change

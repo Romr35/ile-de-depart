@@ -336,6 +336,11 @@ npm run models
   `node scripts/polyhaven.cjs dead_tree_trunk_02 wild_rooibos_bush` (dans `blender/sources/polyhaven/`,
   pas dans Git) ; sans elles, les modèles faits à la main sont gardés. Le petit pin Poly Haven a été
   essayé mais, allégé, il perd ses aiguilles : le sapin reste celui de `m_maps.py`.
+- `blender/icons.py` (`npm run icones`, ou `npm run icones -- wood gold`) : **icônes des ressources**.
+  Un petit modèle 3D texturé par ressource (bûches, minerai, lingots, pièces, viande...), rendu avec
+  Cycles sur fond transparent vers `assets/icons/<ressource>.png`. Le jeu les affiche dans le HUD et
+  l'inventaire (`RESOURCES[k].img`) ; les émojis restent dans les messages. Nouvelle ressource : une
+  fonction `@icon('nom')`, puis relancer.
 - `blender/sol.py` (`npm run sols`, ou `npm run sols -- gravel forest`) : **sols réalistes**.
   Chaque sol est un vrai morceau de terrain en 3D de 4 m × 4 m (terre en relief, cailloux, gravats,
   feuilles mortes, brindilles, touffes d'herbe, flaques, fissures, dalles…) photographié du dessus
