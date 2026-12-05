@@ -128,10 +128,28 @@ class Base {
   buildGlb() {
     const L = this.level, S = this.data.size, D = S * 0.8;
     const wallH = L === 2 ? 0.95 : 1.2;
-    this.building.add(Models.clone('base_' + L));
+    const model = Models.clone('base_' + L);
+    const top = L >= 5 ? Base.highestPoint(model) : null;
+    this.building.add(model);
     if (L === 1) this.addBarrelFire(1.3, 0.6);
     if (L >= 3) this.addBarrelFire(-S / 2 - 0.5, D / 2 + 0.6);
-    if (L >= 5) this.addTowerTop(wallH + 1.7);
+    if (L >= 5) this.addTowerTop(top ? top.y : wallH + 1.7, top ? top.x : 0, top ? top.z : 0);
+  }
+
+  // Point le plus haut d'un modèle pas encore placé (le haut de la tour), dans son repère
+  static highestPoint(model) {
+    model.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    let best = null;
+    model.traverse((o) => {
+      const pos = o.isMesh && o.geometry.attributes.position;
+      if (!pos) return;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (!best || v.y > best.y) best = v.clone();
+      }
+    });
+    return best;
   }
 
   // Feu dans un baril (abri et refuge)
@@ -258,12 +276,12 @@ class Base {
   }
 
   // Projecteur qui balaie les environs + drapeau en lambeaux, en haut de la grande tour
-  addTowerTop(towerH) {
+  addTowerTop(towerH, x = 0, z = 0) {
     const b = this.building, C = BASE_COLORS;
     {
       // Projecteur qui balaie les environs
       const sl = new THREE.Group();
-      sl.position.set(0, towerH + 0.3, 0);
+      sl.position.set(x, towerH + 0.3, z);
       sl.add(mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.3, 10).rotateX(Math.PI / 2), mat(C.metalDark), 0, 0, 0.1));
       sl.add(mesh(new THREE.CircleGeometry(0.13, 12), new THREE.MeshBasicMaterial({ color: '#fff6d0' }), 0, 0, 0.26));
       const spot = new THREE.SpotLight('#fff3c4', 40, 30, 0.22, 0.5, 1.2);
@@ -274,9 +292,9 @@ class Base {
       this.searchlight = sl;
 
       // Drapeau en lambeaux
-      b.add(box(0.04, 1, 0.04, '#3b2a1a', 0.35, towerH + 0.6, 0.35));
+      b.add(box(0.04, 1, 0.04, '#3b2a1a', x + 0.35, towerH + 0.6, z + 0.35));
       const flag = new THREE.Group();
-      flag.position.set(0.35, towerH + 0.95, 0.35);
+      flag.position.set(x + 0.35, towerH + 0.95, z + 0.35);
       const cloth = new THREE.Mesh(
         new THREE.PlaneGeometry(0.5, 0.28).translate(0.25, 0, 0),
         new THREE.MeshLambertMaterial({ color: '#7a1f1a', side: THREE.DoubleSide }),

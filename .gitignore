@@ -12,3 +12,5 @@ __pycache__/
 
 # Modèles Poly Haven téléchargés (refaits avec scripts/polyhaven.cjs)
 blender/sources/polyhaven/
+blender/sources/hunyuan*/
+blender/sources/ancien/

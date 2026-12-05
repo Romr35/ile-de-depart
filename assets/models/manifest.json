@@ -807,6 +807,246 @@
    "rough": 0.4,
    "metal": 0.7,
    "uv": 0.4
+  },
+  "hy_axe": {
+   "tex": "hy_axe",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_barrel": {
+   "tex": "hy_barrel",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_barricade": {
+   "tex": "hy_barricade",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_base_1": {
+   "tex": "hy_base_1",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_base_2": {
+   "tex": "hy_base_2",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_base_3": {
+   "tex": "hy_base_3",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_base_4": {
+   "tex": "hy_base_4",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_base_5": {
+   "tex": "hy_base_5",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_bat": {
+   "tex": "hy_bat",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_boar": {
+   "tex": "hy_boar",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_boulder": {
+   "tex": "hy_boulder",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_building_l": {
+   "tex": "hy_building_l",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_building_s": {
+   "tex": "hy_building_s",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_camp": {
+   "tex": "hy_camp",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_cap": {
+   "tex": "hy_cap",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_car": {
+   "tex": "hy_car",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_chainsaw": {
+   "tex": "hy_chainsaw",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_chest": {
+   "tex": "hy_chest",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_cone": {
+   "tex": "hy_cone",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_debris": {
+   "tex": "hy_debris",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_deer": {
+   "tex": "hy_deer",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_drill": {
+   "tex": "hy_drill",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_dumpster": {
+   "tex": "hy_dumpster",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_fish": {
+   "tex": "hy_fish",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_fishing_rod": {
+   "tex": "hy_fishing_rod",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_gazebo": {
+   "tex": "hy_gazebo",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_hat_wide": {
+   "tex": "hy_hat_wide",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_knife": {
+   "tex": "hy_knife",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_lamp_post": {
+   "tex": "hy_lamp_post",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_log": {
+   "tex": "hy_log",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_machete": {
+   "tex": "hy_machete",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_mine_entrance": {
+   "tex": "hy_mine_entrance",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_minecart": {
+   "tex": "hy_minecart",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_ore_copper": {
+   "tex": "hy_ore_copper",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_ore_gold": {
+   "tex": "hy_ore_gold",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_ore_iron": {
+   "tex": "hy_ore_iron",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_ore_silver": {
+   "tex": "hy_ore_silver",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_pickaxe": {
+   "tex": "hy_pickaxe",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_pier": {
+   "tex": "hy_pier",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
+  },
+  "hy_zombie_fat1": {
+   "tex": "hy_zombie_fat1",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "atlas": true
   }
  }
 }

@@ -23,6 +23,7 @@ import textures
 from materials import MATERIALS
 import m_world, m_people, m_items, m_base, m_maps  # noqa: F401 (enregistrent les modèles)
 import m_polyhaven  # noqa: F401 (après : remplace tronc, buisson et sapin si les sources Poly Haven sont là)
+import m_hy  # noqa: F401 (en dernier : modèles refaits avec Hunyuan3D si leurs sources sont là, voir m_hy.py)
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 preview = None

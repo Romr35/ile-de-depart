@@ -361,6 +361,20 @@ npm run models
   les noms que le jeu anime (legL, legR, body, armL, armR, hand, hat), décout les bras là où ils
   touchent le corps, ajoute les brassards et le fusil dans le dos. Sans ce fichier, le soldat
   en blocs de `m_people.py` est refait à la place.
+- `blender/m_hy.py` + `blender/hy_rig.py` : **tous les autres modèles refaits avec Hunyuan3D-2**
+  (zombies, survivant, animaux, arbres, rochers, minerais, véhicules, bâtiments, base, armes…).
+  Chaîne : une image de référence par modèle (HunyuanDiT, texte -> image), puis le modèle 3D
+  texturé (Hunyuan3D-2 en local, `C:\AI\Hunyuan3D\jeu`), déjà réduit au nombre de faces du jeu
+  avant la texture (alléger ensuite abîme les coutures de texture), sans l'étape « delight » de
+  Hunyuan (elle vire les noirs au violet). Sources pas dans Git (trop lourdes) :
+  `blender/sources/hunyuan/<nom>.glb` (modèle brut) et `blender/sources/ancien/<nom>.glb`
+  (ancien modèle, sert de gabarit). Le script tourne le modèle pour qu'il colle à l'ancien
+  (distance entre nuages de points), lui donne la même taille et la même place (poignée des armes
+  à l'origine, emprise au sol des bâtiments, taille des personnages), l'allège, copie sa texture
+  (`assets/textures/hy_<nom>.png`) et pose un squelette aux personnages, zombies et animaux :
+  os aux places des anciens nœuds (legL, armR, head…), poids automatiques de Blender.
+  **Attention : sans ces sources, `npm run models` refait les anciens modèles.** Ne relancer
+  que les modèles qu'on change (`npm run models -- models rock`), ou demander les sources.
 
 Blender est cherché dans la variable `BLENDER`, sinon dans Steam ou
 `C:\Program Files\Blender Foundation`. Si un modèle manque, le jeu dessine l'ancien
