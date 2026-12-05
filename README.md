@@ -271,7 +271,7 @@ en "pixels" (1 case = `CONFIG.TILE`). La **3D** compte en cases (1 case = 1 unit
 |---|---|
 | `config.js` | **Tous les réglages** : version, taille de la map, graine, vitesse, caméra, ombres… |
 | `utils.js` | Outils : aléatoire, bruit, et raccourcis 3D (`box`, `mesh`, `mat`). |
-| `platform.js` | Lien avec la version PC : stockage, succès, plein écran. Le pont `window.desktop` venait d'Electron, retiré : il n'existe plus. |
+| `platform.js` | Stockage (sauvegardes et options dans le `localStorage` du navigateur), succès (plus envoyés à Steam), plein écran, quitter. |
 | `settings.js` | Options du joueur. |
 | `audio.js` | Sons et musique générés. |
 | `achievements.js` | Liste des succès et conditions. |
@@ -317,8 +317,9 @@ en "pixels" (1 case = `CONFIG.TILE`). La **3D** compte en cases (1 case = 1 unit
 | `main.js` | La classe `Game` : scène, lumières, états (titre / jeu / pause), boucle de jeu. |
 
 La version PC (`electron/` : fenêtre, fichiers de sauvegarde, Steam, connexions de la coop
-en TCP et P2P Steam) a été retirée avec Node.js. `net.js` et `platform.js` y font encore
-référence : sans elle, la coop, Steam et la sauvegarde sur disque ne sont plus branchés.
+en TCP et P2P Steam) a été retirée avec Node.js. Les sauvegardes passent maintenant par le
+navigateur (`platform.js`) ; la coop est désactivée (`NET_OFFLINE` dans `net.js` : « Héberger »
+et « Rejoindre » affichent que la coop n'est pas disponible) et les succès ne vont plus à Steam.
 
 ## Modèles 3D et textures (Blender)
 

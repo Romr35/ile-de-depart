@@ -1,16 +1,15 @@
 // ============================================================
-//  Plateforme : lien entre le jeu et la version PC (Electron/Steam).
-//  window.desktop est fourni par electron/preload.cjs : fichiers de
-//  sauvegarde, succès Steam, plein écran, quitter.
-//  Le reste du jeu passe par cet objet plutôt que par window.desktop.
+//  Plateforme : stockage, succès, plein écran, quitter.
+//  La version PC (Electron/Steam, objet window.desktop) a été retirée
+//  avec Node.js : tout passe maintenant par le navigateur.
+//  Le reste du jeu passe par cet objet : c'est le seul endroit à
+//  changer pour brancher une autre plateforme plus tard.
 // ============================================================
 const Platform = {
-  desktop: window.desktop,
-
-  // --- Stockage (sauvegardes, options) ---
+  // --- Stockage (sauvegardes, options) : localStorage du navigateur ---
   storageGet(key) {
     try {
-      return this.desktop.storageGet(key);
+      return localStorage.getItem(key);
     } catch (e) {
       console.warn('Lecture impossible :', key, e);
       return null;
@@ -19,34 +18,34 @@ const Platform = {
 
   storageSet(key, value) {
     try {
-      this.desktop.storageSet(key, value);
+      localStorage.setItem(key, value);
     } catch (e) {
       console.warn('Écriture impossible :', key, e);
     }
   },
 
   storageRemove(key) {
-    try { this.desktop.storageRemove(key); } catch (e) { /* rien */ }
+    try { localStorage.removeItem(key); } catch (e) { /* rien */ }
   },
 
-  // --- Succès Steam ---
-  unlockAchievement(id) {
-    this.desktop.unlockAchievement(id);
-  },
+  // --- Succès : plus de Steam, ils restent seulement dans la sauvegarde ---
+  unlockAchievement(id) { /* rien : pas de Steam */ },
 
-  // --- Fenêtre ---
+  // --- Fenêtre : plein écran du navigateur ---
   setFullscreen(on) {
-    this.desktop.setFullscreen(on);
+    try {
+      if (on && !document.fullscreenElement) {
+        // Refusé tant que le joueur n'a pas cliqué ou appuyé sur une touche
+        const p = document.documentElement.requestFullscreen();
+        if (p) p.catch(() => {});
+      } else if (!on && document.fullscreenElement) {
+        const p = document.exitFullscreen();
+        if (p) p.catch(() => {});
+      }
+    } catch (e) { /* plein écran indisponible */ }
   },
 
   quit() {
-    this.desktop.quit();
+    window.close();   // le navigateur peut refuser : l'onglet reste alors ouvert
   },
 };
-
-// Le jeu ne tourne que dans sa version PC.
-if (!Platform.desktop) {
-  document.getElementById('message').textContent =
-    'Île de départ se joue dans sa version PC : lance « Ile de depart.exe » (ou « npm start »).';
-  throw new Error('Version PC requise');
-}
