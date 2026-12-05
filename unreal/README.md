@@ -1,7 +1,8 @@
 # Île de départ — version Unreal Engine 5.8
 
-Portage du jeu JavaScript (dossier `js/`) vers Unreal Engine 5.8, en C++.
-Le jeu JS reste jouable à côté pendant le portage.
+Portage du jeu JavaScript vers Unreal Engine 5.8, en C++.
+La version JS a été supprimée du dépôt le 5 décembre 2026 ; elle reste la référence du portage,
+au commit `230fc3a` (les `js/…` cités ici et dans le code renvoient à ce commit).
 
 ## Où on en est
 

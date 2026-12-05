@@ -1,13 +1,15 @@
 # Mon jeu — Île de départ (3D)
 
-Jeu d'exploration / récolte en 3D, en HTML + JavaScript, avec le moteur 3D [Three.js](https://threejs.org).
+Jeu de survie, d'exploration et de récolte en 3D, fait avec **Unreal Engine 5.8** (C++).
+Le projet Unreal est dans [`unreal/`](unreal/README.md) : installation, compilation, tests.
 
-Le jeu était prévu en **version PC** (Windows, pour Steam), lancée avec Electron. **Electron et
-tout ce qui dépendait de Node.js** (`package.json`, `package-lock.json`, `electron/`,
-`scripts/*.cjs`, les commandes `npm`) **ont été retirés le 5 décembre 2026** : pour l'instant,
-le jeu n'a plus de lanceur. `index.html` attend toujours Three.js r170 dans `lib/`
-(`lib/three.module.js` et `lib/loaders/GLTFLoader.js`), que `npm install` copiait avant :
-il faut maintenant le fournir autrement.
+**La version JavaScript (Three.js) a été supprimée le 5 décembre 2026** (dossier `js/` et
+`index.html`). Elle reste dans l'historique Git : dernier état complet au commit `230fc3a`
+(`git switch --detach 230fc3a` pour la retrouver).
+
+La suite de ce README décrit le jeu **tel qu'il était dans la version JavaScript** : c'est la
+référence pour le portage vers Unreal. Les noms de fichiers `js/…` qui y apparaissent
+renvoient à ce commit.
 
 ## Commandes
 
@@ -262,10 +264,12 @@ Seul l'hôte sauvegarde le monde. Un invité garde ses statistiques et ses succ�
 propre partie solo n'est pas modifiée. Si l'hôte ferme la partie, les invités reviennent
 à l'écran titre.
 
-## Organisation du code (`js/`)
+## Organisation de l'ancien code JavaScript (`js/`, supprimé — commit `230fc3a`)
 
-La **logique** (déplacements, collisions, inventaire) se fait sur une grille vue de dessus,
-en "pixels" (1 case = `CONFIG.TILE`). La **3D** compte en cases (1 case = 1 unité).
+Pour le code Unreal, voir le tableau de [`unreal/README.md`](unreal/README.md).
+
+La **logique** (déplacements, collisions, inventaire) se faisait sur une grille vue de dessus,
+en "pixels" (1 case = `CONFIG.TILE`). La **3D** comptait en cases (1 case = 1 unité).
 
 | Fichier | Rôle |
 |---|---|
