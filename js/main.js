@@ -1591,6 +1591,7 @@ class Game {
       hemi.groundColor.set(m.hemiGround || A.hemiGround);
       hemi.intensity = m.hemi || A.hemiIntensity;
     }
+    Models.setHyGlow(m.hemi || A.hemiIntensity);
     this.sun.color.set(m.sun || A.sunColor);
     this.sun.intensity = m.sunI || A.sunIntensity;
     this.atmosphere.points.material.opacity = 0.75 * (m.ash != null ? m.ash : 1);

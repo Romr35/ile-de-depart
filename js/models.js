@@ -9,6 +9,8 @@
 //  - Models.parts(nom)           : pièces {geometry, material, tint}
 //      pour les objets dessinés des milliers de fois (instances)
 // ============================================================
+const HY_GLOW = 0.35;   // lueur propre des textures Hunyuan3D (0 = aucune)
+
 const Models = {
   ready: false,
   defs: {},      // matériaux du manifeste (blender/materials.py)
@@ -78,9 +80,23 @@ const Models = {
       m.emissive = new THREE.Color(d.glow);
       m.emissiveIntensity = 1;
     }
+    // Modèles Hunyuan3D : leur texture brille un peu d'elle-même. Sinon la lumière orange
+    // de l'île les rend bruns et sombres (gris et vert virent à la boue), et les ombres
+    // déjà peintes dans la texture s'ajoutent à celles du jeu. Réglée par région (setHyGlow).
+    if (name.startsWith('hy_') && m.map) {
+      m.emissive = new THREE.Color('#ffffff');
+      m.emissiveMap = m.map;
+      m.emissiveIntensity = HY_GLOW;
+    }
     m.name = name;
     m.userData.tint = !!d.tint;
     return m;
+  },
+
+  // Lueur des modèles Hunyuan3D selon la lumière de la région (faible la nuit)
+  setHyGlow(hemi) {
+    const k = HY_GLOW * Math.min(1, hemi / ATMOSPHERE.hemiIntensity) ** 2;
+    for (const [n, m] of Object.entries(this.mats)) if (n.startsWith('hy_') && m.emissiveMap) m.emissiveIntensity = k;
   },
 
   // Remplace les matériaux du fichier par les matériaux partagés, active les ombres.

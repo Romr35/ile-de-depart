@@ -53,7 +53,7 @@ def budget(n):
     if n in BIG:
         return 8000, 2048
     if is_human(n):
-        return 9000, 1024
+        return 9000, 2048          # vus de très près en vue à la 1re personne
     if n in ANIMALS:
         return 5000, 1024
     return 4000, 1024
@@ -118,7 +118,9 @@ def old_points(name):
     bpy.context.view_layer.update()
     pts = []
     for o in new:
-        if o.type == 'MESH':
+        # L'import glTF crée une sphère de 2 m pour dessiner les os (collection glTF_not_exported) :
+        # elle ne fait pas partie du modèle, sinon les zombies à squelette sortaient deux fois trop grands
+        if o.type == 'MESH' and not any(c.name == 'glTF_not_exported' for c in o.users_collection):
             dg = bpy.context.evaluated_depsgraph_get()
             me = o.evaluated_get(dg).to_mesh()
             pts += [o.matrix_world @ v.co for v in me.vertices]

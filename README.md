@@ -372,7 +372,8 @@ npm run models
   (distance entre nuages de points), lui donne la même taille et la même place (poignée des armes
   à l'origine, emprise au sol des bâtiments, taille des personnages), l'allège, copie sa texture
   en JPEG (`assets/textures/hy_<nom>.jpg` : 512 px pour les objets en main,
-  1024 pour les personnages et le reste, 2048 pour les gros bâtiments) et pose un squelette aux personnages, zombies et animaux :
+  1024 pour le reste, 2048 pour les personnages et les gros bâtiments ; dans le jeu ces
+  textures brillent un peu d'elles-mêmes, voir `HY_GLOW` dans `js/models.js`) et pose un squelette aux personnages, zombies et animaux :
   os aux places des anciens nœuds (legL, armR, head…), poids automatiques de Blender.
   **Attention : sans ces sources, `npm run models` refait les anciens modèles.** Ne relancer
   que les modèles qu'on change (`npm run models -- models rock`), ou demander les sources.
