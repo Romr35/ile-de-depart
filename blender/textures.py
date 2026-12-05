@@ -267,6 +267,45 @@ def _(g):
     return g.mix(base, cracks, 1, 'MULTIPLY')
 
 
+def _ore_rock(g, base, cracks, vein, vein_w, stain=None, flecks=None):
+    """Roche de filon : fond bruité, taches, veines claires, éclats de métal, fissures."""
+    c = g.ramp(g.noise(5, 8, 0.62, dist=0.4), base)
+    if stain:
+        c = g.mix(c, g.rgb(stain[0]), g.ramp(g.noise(2.5, 4, 0.6, seed=5), [(0.45, '#000000'), (0.7, stain[1])]))
+    v = g.noise(2.2, 3, 0.55, dist=1.8, seed=3)
+    band = g.ramp(v, [(0.5 - vein_w, '#000000'), (0.5, '#ffffff'), (0.5 + vein_w, '#000000')])
+    c = g.mix(c, g.rgb(vein), band)
+    if flecks:
+        f = g.ramp(g.voronoi(28, 'F1', seed=7), [(0.0, '#ffffff'), (0.12, '#000000')])
+        c = g.mix(c, g.rgb(flecks), g.mix(f, band, 1, 'MULTIPLY'))
+    cr = g.ramp(g.voronoi(5, 'DISTANCE_TO_EDGE', seed=9), [(0.0, cracks), (0.04, '#ffffff')])
+    return g.mix(c, cr, 1, 'MULTIPLY')
+
+
+@texture('ore_rock_iron', 512)
+def _(g):
+    return _ore_rock(g, [(0.25, '#4a3f38'), (0.55, '#6a5a50'), (0.85, '#857668')], '#2a201c',
+                     '#9a4a22', 0.05, stain=('#8a4a2a', '#707070'), flecks='#3a3a40')
+
+
+@texture('ore_rock_copper', 512)
+def _(g):
+    return _ore_rock(g, [(0.25, '#40403c'), (0.55, '#5c5a54'), (0.85, '#78756c')], '#1e1e1a',
+                     '#c8783a', 0.035, stain=('#3a8a62', '#808080'), flecks='#e8823c')
+
+
+@texture('ore_rock_silver', 512)
+def _(g):
+    return _ore_rock(g, [(0.25, '#3e4248'), (0.55, '#5a6068'), (0.85, '#7a8088')], '#1e2226',
+                     '#dfe6ee', 0.035, flecks='#ffffff')
+
+
+@texture('ore_rock_gold', 512)
+def _(g):
+    return _ore_rock(g, [(0.25, '#3a3632'), (0.55, '#57504a'), (0.85, '#746a60')], '#1c1a18',
+                     '#ece6d8', 0.045, stain=('#7a5a2a', '#808080'), flecks='#ffc83a')
+
+
 @texture('fabric')
 def _(g):
     weave = g.ramp(g.math('MULTIPLY', g.stripes(g.u, 48), g.stripes(g.v, 48)), [(0.0, '#c4c4c4'), (1.0, '#ffffff')])

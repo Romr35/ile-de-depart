@@ -191,7 +191,7 @@ const OBJECT_MODELS = {
 // Modèle Blender de chaque type d'objet (assets/models/<nom>.glb)
 const OBJ_GLB = {
   [OBJ.TREE]: 'tree', [OBJ.DEBRIS]: 'debris', [OBJ.WRECK]: 'wreck', [OBJ.RUIN]: 'ruin',
-  [OBJ.ROCK]: 'rock', [OBJ.IRON]: 'ore_iron', [OBJ.SILVER]: 'ore_silver', [OBJ.GOLD]: 'ore_gold',
+  [OBJ.ROCK]: 'rock', [OBJ.COPPER]: 'ore_copper', [OBJ.IRON]: 'ore_iron', [OBJ.SILVER]: 'ore_silver', [OBJ.GOLD]: 'ore_gold',
   [OBJ.BUSH]: 'bush', [OBJ.SAFE]: 'safe',
   [OBJ.PINE]: 'pine', [OBJ.CAR]: 'car', [OBJ.BARRICADE]: 'barricade', [OBJ.DUMPSTER]: 'dumpster',
   [OBJ.BOULDER]: 'boulder', [OBJ.REEDS]: 'reeds', [OBJ.LOG]: 'log',

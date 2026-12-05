@@ -35,6 +35,7 @@
   "machete",
   "mine_entrance",
   "minecart",
+  "ore_copper",
   "ore_gold",
   "ore_iron",
   "ore_silver",
@@ -238,22 +239,72 @@
    "metal": 1.0
   },
   "ore_iron": {
-   "color": "#c0652a",
-   "rough": 0.5,
-   "metal": 0.5,
+   "tex": "rust",
+   "color": "#e08048",
+   "rough": 0.6,
+   "metal": 0.4,
+   "uv": 0.3,
    "glow": "#2a1004"
   },
   "ore_silver": {
-   "color": "#eef3f8",
-   "rough": 0.25,
-   "metal": 0.9,
-   "glow": "#3a4652"
+   "tex": "metal",
+   "color": "#f4f6f8",
+   "rough": 0.3,
+   "metal": 0.55,
+   "uv": 0.3,
+   "glow": "#5a6068"
   },
   "ore_gold": {
+   "tex": "metal",
    "color": "#ffd23a",
-   "rough": 0.25,
-   "metal": 0.9,
+   "rough": 0.22,
+   "metal": 1.0,
+   "uv": 0.3,
    "glow": "#8a6400"
+  },
+  "ore_rock_iron": {
+   "tex": "ore_rock_iron",
+   "color": "#ffffff",
+   "rough": 0.92,
+   "uv": 0.8
+  },
+  "ore_rock_silver": {
+   "tex": "ore_rock_silver",
+   "color": "#ffffff",
+   "rough": 0.85,
+   "uv": 0.8
+  },
+  "ore_rock_gold": {
+   "tex": "ore_rock_gold",
+   "color": "#ffffff",
+   "rough": 0.88,
+   "uv": 0.8
+  },
+  "ore_copper": {
+   "tex": "metal",
+   "color": "#e8823c",
+   "rough": 0.3,
+   "metal": 0.8,
+   "uv": 0.3,
+   "glow": "#4a1c04"
+  },
+  "malachite": {
+   "tex": "stone",
+   "color": "#3fae7a",
+   "rough": 0.5,
+   "uv": 0.3
+  },
+  "ore_rock_copper": {
+   "tex": "ore_rock_copper",
+   "color": "#ffffff",
+   "rough": 0.9,
+   "uv": 0.8
+  },
+  "quartz": {
+   "tex": "stone",
+   "color": "#f2eee4",
+   "rough": 0.3,
+   "uv": 0.4
   },
   "lamp": {
    "color": "#ffcf7a",
@@ -655,6 +706,107 @@
    "color": "#b8a47a",
    "rough": 0.95,
    "uv": 0.2
+  },
+  "res_wood_end": {
+   "tex": "wood",
+   "color": "#e0b884",
+   "rough": 0.8,
+   "uv": 0.15
+  },
+  "res_copper": {
+   "tex": "metal",
+   "color": "#d9783e",
+   "rough": 0.3,
+   "metal": 0.9,
+   "uv": 0.3
+  },
+  "res_iron": {
+   "tex": "metal",
+   "color": "#b4c0cc",
+   "rough": 0.35,
+   "metal": 0.9,
+   "uv": 0.4
+  },
+  "res_silver": {
+   "tex": "metal",
+   "color": "#e8eef4",
+   "rough": 0.32,
+   "metal": 1.0,
+   "uv": 0.4
+  },
+  "res_gold": {
+   "tex": "metal",
+   "color": "#ffc83a",
+   "rough": 0.2,
+   "metal": 1.0,
+   "uv": 0.4
+  },
+  "res_leaf": {
+   "tex": "foliage",
+   "color": "#7fd05a",
+   "rough": 0.6,
+   "uv": 0.15
+  },
+  "res_meat": {
+   "tex": "fur",
+   "color": "#c0453a",
+   "rough": 0.45,
+   "uv": 0.15
+  },
+  "res_fat": {
+   "color": "#f2e2c8",
+   "rough": 0.5
+  },
+  "res_leather": {
+   "tex": "fabric",
+   "color": "#9a6236",
+   "rough": 0.7,
+   "uv": 0.15
+  },
+  "res_fish": {
+   "tex": "metal",
+   "color": "#9fc4d8",
+   "rough": 0.25,
+   "metal": 0.6,
+   "uv": 0.15
+  },
+  "res_fish_belly": {
+   "color": "#eef2f0",
+   "rough": 0.3,
+   "metal": 0.3
+  },
+  "res_sap": {
+   "color": "#f0a020",
+   "rough": 0.08,
+   "glow": "#6a3a00"
+  },
+  "res_jar": {
+   "color": "#ffffff",
+   "rough": 0.0,
+   "metal": 0.1
+  },
+  "res_whet": {
+   "tex": "stone",
+   "color": "#7aa0d8",
+   "rough": 0.6,
+   "uv": 0.3
+  },
+  "res_grease": {
+   "color": "#f4dc80",
+   "rough": 0.25
+  },
+  "res_tooth": {
+   "tex": "stone",
+   "color": "#f4eedc",
+   "rough": 0.4,
+   "uv": 0.2
+  },
+  "res_plate": {
+   "tex": "metal",
+   "color": "#7fae84",
+   "rough": 0.4,
+   "metal": 0.7,
+   "uv": 0.4
   }
  }
 }

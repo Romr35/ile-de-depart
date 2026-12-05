@@ -4,6 +4,7 @@
 #  (quelques centaines de triangles chacun).
 # ============================================================
 import math, random
+from mathutils import Vector
 from kit import model, box, gbox, cyl, tube, ico, skin, prism, join, rough, decimate
 
 
@@ -135,18 +136,66 @@ def rock():
     r['angle'] = 35
 
 
+def ore_rock(name):
+    """Bloc de roche du filon : un gros rocher fissuré et deux éclats soudés."""
+    mat = 'ore_rock_' + name[4:]
+    return [ico(0.4, (0, 0, 0.2), (1.1, 0.95, 0.85), mat=mat, sub=3, amp=0.11, freq=2.4, seed=2, flat_bottom=-0.2),
+            ico(0.22, (0.3, -0.18, 0.1), (1, 0.9, 1.1), (0.3, 0.2, 0.6), mat, sub=2, amp=0.05, freq=3, seed=6, flat_bottom=-0.1),
+            ico(0.18, (-0.32, 0.14, 0.08), (1.1, 1, 0.8), (0, 0.4, 1.2), mat, sub=2, amp=0.05, freq=3, seed=9, flat_bottom=-0.08)]
+
+
+def crystal(p, base, d, length, r, mat):
+    """Cristal à 6 pans avec une pointe."""
+    d = Vector(d).normalized()
+    a = Vector(base)
+    b = a + d * length
+    p.append(tube(a, b, r, mat, 6))
+    p.append(tube(b, b + d * r * 1.6, r, mat, 6, 0.004))
+
+
+def on_rock(a, e, out=0.0):
+    """Point à la surface du gros rocher (angle autour, hauteur 0..1.5 rad)."""
+    return (math.cos(e) * math.cos(a) * (0.44 + out), math.cos(e) * math.sin(a) * (0.38 + out),
+            0.2 + math.sin(e) * (0.32 + out))
+
+
 def ore(name, mat):
-    rnd = random.Random(len(name))
-    p = [ico(0.38, (0, 0, 0.18), (1.0, 0.95, 0.8), mat='stone_dark', sub=2, amp=0.1, freq=2.0, seed=2, flat_bottom=-0.18)]
-    for k in range(6):
-        a = k * 1.1 + rnd.random()
-        r = 0.18 + rnd.random() * 0.12
-        z = 0.2 + rnd.random() * 0.3
-        s = 0.07 + rnd.random() * 0.06
-        p.append(ico(s, (math.cos(a) * r, math.sin(a) * r, z), (0.7, 0.7, 1.7),
-                     (rnd.random() * 0.8, rnd.random() * 0.8, a), mat, sub=0))
+    rnd = random.Random(len(name) * 7)
+    p = ore_rock(name)
+    if name in ('ore_iron', 'ore_copper'):    # morceaux de minerai à moitié pris dans la roche
+        for k in range(9):
+            a, e = k * 0.75 + rnd.random() * 0.4 - 1.6, 0.25 + rnd.random() * 0.9
+            p.append(ico(0.07 + rnd.random() * 0.05, on_rock(a, e, -0.02), (1.3, 1, 0.8),
+                         (rnd.random(), rnd.random(), a), mat, sub=1, amp=0.03, freq=5, seed=k))
+        if name == 'ore_copper':              # taches vertes de malachite
+            for k in range(5):
+                a, e = k * 1.3 + rnd.random(), 0.3 + rnd.random() * 0.8
+                p.append(ico(0.09 + rnd.random() * 0.04, on_rock(a, e, -0.05), (1.4, 1.2, 0.5),
+                             (e, 0, a), 'malachite', sub=1, amp=0.02, freq=5, seed=k + 20))
+    elif name == 'ore_silver':      # grappes de cristaux d'argent
+        for k0, (a0, e0) in enumerate(((-1.6, 0.6), (-0.4, 0.9), (1.2, 0.5), (2.6, 0.8))):
+            base = Vector(on_rock(a0, e0, -0.03))
+            nrm = Vector((base.x / 0.44, base.y / 0.38, (base.z - 0.2) / 0.32)).normalized()
+            for k in range(4):
+                a = k * 1.7 + rnd.random()
+                d = nrm + Vector((math.cos(a), math.sin(a), 0.3)) * 0.4
+                crystal(p, base + Vector((math.cos(a), math.sin(a), 0)) * 0.03, d,
+                        0.1 + rnd.random() * 0.12, 0.022 + rnd.random() * 0.014, mat)
+    else:                           # bandes de quartz blanc avec des pépites d'or
+        for k in range(4):
+            a, e = -1.8 + k * 1.0 + rnd.random() * 0.3, 0.35 + rnd.random() * 0.6
+            p.append(ico(0.14, on_rock(a, e, 0.0), (1.6, 1.2, 0.6), (e, 0.2, a + 1.57), 'quartz', sub=1, amp=0.02, freq=4, seed=k))
+            for j in range(3):
+                aa, ee = a + (j - 1) * 0.18 + rnd.random() * 0.08, e + rnd.random() * 0.15
+                p.append(ico(0.06 + rnd.random() * 0.035, on_rock(aa, ee, 0.06), (1.2, 1, 0.9),
+                             (rnd.random(), rnd.random(), 0), mat, sub=1, amp=0.015, freq=6, seed=k * 3 + j))
     o = join(p, name)
     o['angle'] = 25
+
+
+@model('ore_copper')
+def ore_copper():
+    ore('ore_copper', 'ore_copper')
 
 
 @model('ore_iron')
