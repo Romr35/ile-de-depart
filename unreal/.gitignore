@@ -1,0 +1,17 @@
+# Fichiers générés par Unreal (recréés à la compilation ou à l'ouverture)
+IleDeDepart/Binaries/
+IleDeDepart/Intermediate/
+IleDeDepart/Saved/
+IleDeDepart/DerivedDataCache/
+IleDeDepart/.vs/
+IleDeDepart/*.sln
+IleDeDepart/*.slnx
+IleDeDepart/*.suo
+IleDeDepart/*.VC.db
+IleDeDepart/Build/
+IleDeDepart/Platforms/
+
+# Modèles, textures et matériaux importés : recréés par Scripts/importer_modeles.py
+IleDeDepart/Content/Modeles/
+IleDeDepart/Content/Textures/
+IleDeDepart/Content/Materiaux/
