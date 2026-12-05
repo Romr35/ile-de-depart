@@ -1,5 +1,6 @@
 // ============================================================
-//  Coop (jusqu'à 4 joueurs) — uniquement dans la version PC.
+//  Coop (jusqu'à 4 joueurs). Désactivée pour l'instant : elle passait
+//  par la version PC (Electron), retirée avec Node.js (voir NET_OFFLINE).
 //
 //  L'HÔTE fait autorité : c'est son monde, sa base et sa sauvegarde.
 //  Les INVITÉS reçoivent une copie du monde en arrivant, puis :
@@ -25,9 +26,25 @@ const PLAYER_COLORS = [
   { jacket: '#5e4a78', mask: '#b5652b', dot: '#c77dff' },
 ];
 
-// Lien avec electron/preload.cjs.
+// Réseau de la coop : il venait d'Electron (electron/net.cjs), retiré avec
+// Node.js. En attendant un autre réseau, NET_OFFLINE répond « indisponible »
+// à tout : le jeu tourne en solo et les fonctions de coop échouent proprement.
+const NET_OFFLINE_ERROR = 'la coop n’est pas disponible (version PC retirée)';
+const NET_OFFLINE = {
+  info: () => ({ steam: false, name: null, lobby: null, launch: {} }),
+  onEvent() {},
+  status: () => ({ mode: 'none', connected: false }),
+  send() {},
+  broadcast() {},
+  stop() {},
+  invite() {},
+  host: async () => ({ ok: false, error: NET_OFFLINE_ERROR }),
+  joinLan: async () => ({ ok: false, error: NET_OFFLINE_ERROR }),
+  joinSteam: async () => ({ ok: false, error: NET_OFFLINE_ERROR }),
+};
+
 const Net = {
-  api: window.desktop.net,
+  api: NET_OFFLINE,
   handler: null,       // reçoit les évènements réseau
   idleHandler: null,   // celui utilisé hors coop (invitations Steam)
   info: null,          // { steam, name, lobby, launch }

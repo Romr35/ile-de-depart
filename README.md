@@ -2,8 +2,12 @@
 
 Jeu d'exploration / récolte en 3D, en HTML + JavaScript, avec le moteur 3D [Three.js](https://threejs.org).
 
-Le jeu se joue uniquement en **version PC** (Windows, prévue pour Steam) :
-`npm install` puis `npm start`, ou le fichier `Ile de depart.exe`. Voir [STEAM.md](STEAM.md).
+Le jeu était prévu en **version PC** (Windows, pour Steam), lancée avec Electron. **Electron et
+tout ce qui dépendait de Node.js** (`package.json`, `package-lock.json`, `electron/`,
+`scripts/*.cjs`, les commandes `npm`) **ont été retirés le 5 décembre 2026** : pour l'instant,
+le jeu n'a plus de lanceur. `index.html` attend toujours Three.js r170 dans `lib/`
+(`lib/three.module.js` et `lib/loaders/GLTFLoader.js`), que `npm install` copiait avant :
+il faut maintenant le fournir autrement.
 
 ## Commandes
 
@@ -118,8 +122,9 @@ Les pseudos **`Rom_Dev`** et **`Chris_Dev`** (`DEV_NAMES`) activent le **mode d�
 - **Écran titre, pause, options** (volumes, ombres, plein écran, sensibilité caméra).
 - **Logo et icône** dans `assets/` : l'emblème (`icon.svg`, une île au crépuscule avec
   sa cabane de tôle) et le logo complet (`logo.svg`, l'emblème sur une plaque rivetée).
-  Après avoir modifié un SVG, `npm run logo` refait `logo.png` (écran titre),
-  `icon.png` et `icon.ico` (exe et fenêtre).
+  `logo.png` (écran titre), `icon.png` et `icon.ico` sont les versions images des SVG.
+  Le script qui les refaisait (`npm run logo`) a été retiré avec Node.js : après avoir
+  modifié un SVG, il faut les réexporter à la main.
 - **Sons et musique** générés par le code.
 - **5 survivants (PNJ)** installés dans des campements autour de l'île : Marta la mécano,
   Gaspard le bûcheron, Lina l'éclaireuse, Henri le docteur et Victor le marchand. Ils donnent des **quêtes**
@@ -266,7 +271,7 @@ en "pixels" (1 case = `CONFIG.TILE`). La **3D** compte en cases (1 case = 1 unit
 |---|---|
 | `config.js` | **Tous les réglages** : version, taille de la map, graine, vitesse, caméra, ombres… |
 | `utils.js` | Outils : aléatoire, bruit, et raccourcis 3D (`box`, `mesh`, `mat`). |
-| `platform.js` | Lien avec la version PC (Electron/Steam) : stockage, succès, plein écran. |
+| `platform.js` | Stockage (sauvegardes et options dans le `localStorage` du navigateur), succès (plus envoyés à Steam), plein écran, quitter. |
 | `settings.js` | Options du joueur. |
 | `audio.js` | Sons et musique générés. |
 | `achievements.js` | Liste des succès et conditions. |
@@ -311,37 +316,43 @@ en "pixels" (1 case = `CONFIG.TILE`). La **3D** compte en cases (1 case = 1 unit
 | `net.js` | Coop : messages échangés entre l'hôte et les invités, autres joueurs (modèle, nom, mini-carte). |
 | `main.js` | La classe `Game` : scène, lumières, états (titre / jeu / pause), boucle de jeu. |
 
-Version PC : `electron/main.cjs` (fenêtre, fichiers de sauvegarde, Steam),
-`electron/net.cjs` (connexions de la coop : TCP en réseau local, P2P avec Steam) et
-`electron/preload.cjs` (pont vers le jeu).
+La version PC (`electron/` : fenêtre, fichiers de sauvegarde, Steam, connexions de la coop
+en TCP et P2P Steam) a été retirée avec Node.js. Les sauvegardes passent maintenant par le
+navigateur (`platform.js`) ; la coop est désactivée (`NET_OFFLINE` dans `net.js` : « Héberger »
+et « Rejoindre » affichent que la coop n'est pas disponible) et les succès ne vont plus à Steam.
 
 ## Modèles 3D et textures (Blender)
 
 Tous les modèles et les textures sont fabriqués par des scripts Python lancés dans
-**Blender en ligne de commande** (aucune image ni modèle téléchargé) :
+**Blender en ligne de commande** (aucune image ni modèle téléchargé). Depuis le dossier du
+projet, en adaptant le chemin de Blender :
 
 ```powershell
-npm run models
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P blender/build.py
 ```
 
-- `blender/build.py` : point d'entrée (`npm run models -- textures` ou
-  `npm run models -- models tree rock` pour ne refaire que certains éléments).
+Dans la suite, « `blender … -P script.py -- arguments` » veut dire cette même commande, avec
+le script et les arguments indiqués après `--`.
+
+- `blender/build.py` : point d'entrée (`-P blender/build.py -- textures` ou
+  `-P blender/build.py -- models tree rock` pour ne refaire que certains éléments).
 - `blender/textures.py` : textures simples (cendre, herbe morte, gravier, roche, neige,
   boue, asphalte, béton…), écrites dans `assets/textures/`.
 - **Arbres morts** (`dead_tree_skeleton` dans `blender/m_world.py`) : un squelette qui pousse
   (tronc tordu, branches sur 3 niveaux dont certaines cassées, racines), habillé d'écorce (~1 600 triangles).
 - `blender/m_polyhaven.py` : modèles **Poly Haven** (CC0, https://polyhaven.com) allégés pour le jeu :
   tronc couché (`dead_tree_trunk_02`, 1 400 triangles) et buisson sec (`wild_rooibos_bush`, 2 600),
-  avec leurs textures (`ph_*.png` : couleur, relief, rugosité). Sources à télécharger avec
-  `node scripts/polyhaven.cjs dead_tree_trunk_02 wild_rooibos_bush` (dans `blender/sources/polyhaven/`,
-  pas dans Git) ; sans elles, les modèles faits à la main sont gardés. Le petit pin Poly Haven a été
+  avec leurs textures (`ph_*.png` : couleur, relief, rugosité). Sources à télécharger à la main
+  sur polyhaven.com (`dead_tree_trunk_02`, `wild_rooibos_bush`) dans `blender/sources/polyhaven/`
+  (pas dans Git) : le script qui le faisait (`scripts/polyhaven.cjs`) a été retiré avec Node.js.
+  Sans ces sources, les modèles faits à la main sont gardés. Le petit pin Poly Haven a été
   essayé mais, allégé, il perd ses aiguilles : le sapin reste celui de `m_maps.py`.
-- `blender/icons.py` (`npm run icones`, ou `npm run icones -- wood gold`) : **icônes des ressources**.
+- `blender/icons.py` (`blender … -P blender/icons.py`, ou `-- wood gold` pour certaines) : **icônes des ressources**.
   Un petit modèle 3D texturé par ressource (bûches, minerai, lingots, pièces, viande...), rendu avec
   Cycles sur fond transparent vers `assets/icons/<ressource>.png`. Le jeu les affiche dans le HUD et
   l'inventaire (`RESOURCES[k].img`) ; les émojis restent dans les messages. Nouvelle ressource : une
   fonction `@icon('nom')`, puis relancer.
-- `blender/sol.py` (`npm run sols`, ou `npm run sols -- gravel forest`) : **sols réalistes**.
+- `blender/sol.py` (`blender … -P blender/sol.py`, ou `-- gravel forest` pour certains) : **sols réalistes**.
   Chaque sol est un vrai morceau de terrain en 3D de 4 m × 4 m (terre en relief, cailloux, gravats,
   feuilles mortes, brindilles, touffes d'herbe, flaques, fissures, dalles…) photographié du dessus
   avec Cycles (carte graphique si possible, ~10 s par sol). Il en sort `sol_X.png` (couleur avec
@@ -375,22 +386,12 @@ npm run models
   1024 pour le reste, 2048 pour les personnages et les gros bâtiments ; dans le jeu ces
   textures brillent un peu d'elles-mêmes, voir `HY_GLOW` dans `js/models.js`) et pose un squelette aux personnages, zombies et animaux :
   os aux places des anciens nœuds (legL, armR, head…), poids automatiques de Blender.
-  **Attention : sans ces sources, `npm run models` refait les anciens modèles.** Ne relancer
-  que les modèles qu'on change (`npm run models -- models rock`), ou demander les sources.
+  **Attention : sans ces sources, `-P blender/build.py` refait les anciens modèles.** Ne relancer
+  que les modèles qu'on change (`-P blender/build.py -- models rock`), ou demander les sources.
 
-Blender est cherché dans la variable `BLENDER`, sinon dans Steam ou
-`C:\Program Files\Blender Foundation`. Si un modèle manque, le jeu dessine l'ancien
-modèle en blocs à la place.
-
-Pour tester la coop seul sur un PC (deux fenêtres, sauvegardes séparées) :
-
-```powershell
-$env:ILE_USER_DATA = "$env:TEMP\ile-hote"; npx electron . --coop-host
-```
-
-```powershell
-$env:ILE_USER_DATA = "$env:TEMP\ile-invite"; npx electron . --coop-join=127.0.0.1
-```
+Blender est installé soit dans `C:\Program Files\Blender Foundation\Blender X.Y\`, soit dans
+Steam (`C:\Program Files (x86)\Steam\steamapps\common\Blender\`). Si un modèle manque, le jeu
+dessine l'ancien modèle en blocs à la place.
 
 ## Idées pour améliorer plus tard
 
